@@ -1,0 +1,37 @@
+# 공통 설정. 실행 시 프로필(local, prod)을 반드시 지정한다.
+spring:
+  application:
+    name: techblog
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: never
+  session:
+    jdbc:
+      table-name: techblog_session
+      initialize-schema: never
+  flyway:
+    schemas: techblog
+    default-schema: techblog
+    create-schemas: false
+    # 마이그레이션은 migrator 계정으로 실행하고, 객체 소유자는 techblog_owner 로 맞춘다.
+    user: ${DB_MIGRATOR_USERNAME}
+    password: ${DB_MIGRATOR_PASSWORD}
+    init-sqls: SET ROLE techblog_owner
+
+server:
+  servlet:
+    session:
+      timeout: 7d
+      cookie:
+        http-only: true
+        same-site: lax
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
