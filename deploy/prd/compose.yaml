@@ -1,0 +1,39 @@
+# 운영(seulgae-lab) 기술 블로그. apply-release.sh 가 이미지 주소(API_IMAGE, WEB_IMAGE)를 넣어 실행한다.
+name: techblog
+
+services:
+  api:
+    image: ${API_IMAGE:?verified api image required}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgresql:5432/techblog?currentSchema=techblog
+      DB_USERNAME: techblog_app
+      DB_MIGRATOR_USERNAME: techblog_migrator
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:ActiveProcessorCount=2
+    secrets: [DB_PASSWORD, DB_MIGRATOR_PASSWORD]
+    networks: [default, lab-infra]
+    mem_limit: ${API_MEMORY_LIMIT:-512m}
+    cpus: ${API_CPU_LIMIT:-1.0}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  web:
+    image: ${WEB_IMAGE:?verified web image required}
+    ports:
+      - "127.0.0.1:${TECHBLOG_WEB_PORT:-18086}:8080"
+    mem_limit: ${WEB_MEMORY_LIMIT:-64m}
+    cpus: ${WEB_CPU_LIMIT:-0.5}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+networks:
+  lab-infra:
+    external: true
+
+secrets:
+  DB_PASSWORD:
+    file: ../secrets/techblog_app.password
+  DB_MIGRATOR_PASSWORD:
+    file: ../secrets/techblog_migrator.password
