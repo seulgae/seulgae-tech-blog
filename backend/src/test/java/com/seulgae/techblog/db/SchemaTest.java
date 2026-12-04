@@ -32,6 +32,8 @@ class SchemaTest {
 
         try (var connection = DriverManager.getConnection(url, user, password);
              var statement = connection.createStatement()) {
+            // migrator 는 테이블 권한이 없어 information_schema 에 보이지 않으므로 소유 역할로 조회한다.
+            statement.execute("SET ROLE techblog_owner");
             List<String> tables = new ArrayList<>();
             try (var rs = statement.executeQuery(
                     "SELECT table_name FROM information_schema.tables WHERE table_schema = 'techblog' ORDER BY 1")) {

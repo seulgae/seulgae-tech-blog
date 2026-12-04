@@ -1,5 +1,6 @@
 -- 기술 블로그 DB·역할 준비 (개발 VM, 운영 서버, CI 공용)
--- 실행: DB_PASSWORD, DB_MIGRATOR_PASSWORD 환경변수를 넣고 슈퍼유저로 psql -f 로 실행한다.
+-- 실행: DB_PASSWORD, DB_MIGRATOR_PASSWORD 환경변수를 넣고 슈퍼유저로 실행한다. (peer 인증이라 -u postgres 필요)
+--   sudo docker exec -i -u postgres -e DB_PASSWORD -e DB_MIGRATOR_PASSWORD postgresql psql -d postgres -f - < create-db.sql
 --   techblog      : 앱 DB
 --   techblog_test : DB 통합 테스트(gradlew dbTest) 전용 DB
 -- 역할
