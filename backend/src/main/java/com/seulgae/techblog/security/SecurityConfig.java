@@ -1,6 +1,7 @@
 package com.seulgae.techblog.security;
 
 import com.seulgae.techblog.user.UserRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -29,7 +30,9 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 @Configuration
 public class SecurityConfig {
 
+    // import·create-admin 처럼 웹 서버 없이(web-application-type=none) 실행할 때는 필터 체인을 만들지 않는다.
     @Bean
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         // SPA 가 쿠키 값을 그대로 헤더에 싣도록 마스킹하지 않은 토큰을 비교한다.
