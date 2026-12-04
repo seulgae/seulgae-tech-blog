@@ -1,0 +1,20 @@
+# 운영: 홈서버 컨테이너. 비밀번호는 Docker secret(/run/secrets/)으로 넣는다.
+server:
+  address: 0.0.0.0
+  port: 8080
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+spring:
+  config:
+    import: configtree:/run/secrets/
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: techblog-hikari
+      maximum-pool-size: 4

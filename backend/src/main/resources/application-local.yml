@@ -1,0 +1,13 @@
+# 개발 PC: dev VM(192.168.250.10)의 techblog DB. 값은 deploy/dev-env.ps1 이 넣는다.
+server:
+  address: 127.0.0.1
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: techblog-hikari
+      maximum-pool-size: 4
