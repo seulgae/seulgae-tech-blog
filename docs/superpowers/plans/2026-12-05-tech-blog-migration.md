@@ -6,7 +6,7 @@
 
 **Architecture:** `backend/`(Spring Boot, PostgreSQL `techblog`, 세션 로그인)와 `frontend/`(React·Vite, Nginx가 정적 파일 서빙 + `/api` 프록시)를 한 저장소에 둔다. GitHub Actions가 테스트 후 GHCR 이미지를 게시하고, Tailscale 경유 강제 명령 SSH로 홈서버에 배포한다(오디세이와 같은 방식).
 
-**Tech Stack:** Java 17, Gradle, Spring Boot 4.1.3(오디세이와 동일), Spring Security, Spring Data JPA, Flyway, PostgreSQL 18, Testcontainers / React 19, Vite, react-router-dom, react-markdown + remark-gfm + rehype-slug, Vitest / Docker Compose, Nginx, GitHub Actions.
+**Tech Stack:** Java 17, Gradle, Spring Boot 4.1.3(오디세이와 동일), Spring Security, Spring Data JPA, Flyway, PostgreSQL 18 / React 19, Vite, react-router-dom, react-markdown + remark-gfm + rehype-slug, Vitest / Docker Compose, Nginx, GitHub Actions.
 
 **Spec:** `docs/superpowers/specs/2026-12-05-tech-blog-migration-design.md`
 
@@ -19,6 +19,11 @@
 - 삭제는 `deleted_at` 기록(소프트 삭제).
 - 커밋 메시지: `[YYYYMMDD]제목` + 빈 줄 없이 `- 세부내용` 줄, Co-Authored-By 줄 없음.
 - 비밀값(DB 비밀번호, 관리자 비밀번호, SSH 키)은 저장소에 넣지 않는다.
+- 브랜치: `develop`(개발, 작업은 여기서 커밋·푸시)과 `main`(운영). CI는 두 브랜치 push·PR에서 돌고, 이미지 게시와 운영 배포는 `main` push에서만 한다(오디세이와 동일).
+- 환경 순서: 먼저 `ssh dev`(개발 VM 192.168.250.10)의 공용 PostgreSQL에 `techblog` DB·역할을 만들고 개발 PC에서 앱을 그 DB에 붙여 Task 1~4를 끝낸다. 그다음 `ssh prd`(운영)에 Task 5로 배포한다.
+- DB 역할은 오디세이처럼 둘로 나눈다: `techblog_migrator`(Flyway, 스키마 소유), `techblog_app`(DML만). 개발 PC 비밀번호 파일은 `%USERPROFILE%\.config\seulgae-tech-blog\{techblog_app,techblog_migrator}.password`, 환경 변수는 `deploy/dev-env.ps1`이 읽는다(`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `DB_MIGRATOR_USERNAME`, `DB_MIGRATOR_PASSWORD`).
+- 테스트 DB: Testcontainers 대신 환경 변수 `TEST_DB_URL`이 가리키는 PostgreSQL을 쓴다. CI는 `postgres:18.7` 서비스 컨테이너, 로컬은 dev VM의 `techblog_test` DB. (이 PC에는 Docker가 없다.)
+- 실행 방식: Native(이 세션에서 직접 구현, 끝에 전체 검토 1회). 서버에서 sudo가 필요한 명령은 내가 정리하고 사용자가 실행한다.
 
 ## Review Focus
 
@@ -42,7 +47,8 @@
 - Produces: 테이블 `users(id bigserial, username varchar(50) unique, password_hash varchar(100), role varchar(20), created_at timestamptz)`, `categories(id varchar(40) pk, group_id, group_label, label, sort_order int)`, `posts(id bigserial, slug varchar(120) unique, title varchar(200), summary varchar(500), body_md text, category_id fk, tags text[], created_at, updated_at, deleted_at timestamptz null)`.
 - Produces: `AdminAccountCommand` — `create-admin` 프로필에서 username 인자와 콘솔 비밀번호 입력으로 BCrypt 계정 생성, 이미 있으면 비밀번호만 교체.
 
-- [ ] Step 1: `SchemaTest` 작성 — Testcontainers `postgres:18`로 기동, Flyway 후 세 테이블과 categories 시드 11건(`java, spring-mybatis, kafka-di, sql-tuning, redis-cache, sast-cwe, linux-ops, seulgae-odyssey, seulgae-tech-lab, home-server, project-review`)을 확인.
+- [ ] Step 0: dev VM 준비 명령(`deploy/dev-db-setup.sql`, DB `techblog`·`techblog_test`, 역할 2개)을 사용자에게 전달 → 사용자가 `ssh dev`에서 실행, 비밀번호 파일 작성.
+- [ ] Step 1: `SchemaTest` 작성 — `TEST_DB_URL` DB에 Flyway 후 세 테이블과 categories 시드 11건(`java, spring-mybatis, kafka-di, sql-tuning, redis-cache, sast-cwe, linux-ops, seulgae-odyssey, seulgae-tech-lab, home-server, project-review`)을 확인.
 - [ ] Step 2: 실행해 실패 확인 — `./gradlew test` (프로젝트 없음/테이블 없음).
 - [ ] Step 3: Gradle 프로젝트·`V1__init.sql`(시드 포함, group/label은 포트폴리오 `src/lib/posts.js`의 `CATEGORY_DEFINITIONS` 그대로) 작성.
 - [ ] Step 4: `AdminAccountCommandTest` — 생성 후 `passwordEncoder.matches` 참, 재실행 시 행 1개 유지.
