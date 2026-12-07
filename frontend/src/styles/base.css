@@ -68,3 +68,12 @@ button, input, textarea, select { font: inherit; color: inherit; }
 [data-reader-theme="dark"] .hljs-string, [data-reader-theme="dark"] .hljs-attr { color: #9ccfef; }
 [data-reader-theme="dark"] .hljs-title, [data-reader-theme="dark"] .hljs-section { color: #d2b0f5; }
 [data-reader-theme="dark"] .hljs-number, [data-reader-theme="dark"] .hljs-built_in, [data-reader-theme="dark"] .hljs-type, [data-reader-theme="dark"] .hljs-variable { color: #7fd6d6; }
+
+/* 콜아웃: > [!NOTE|TIP|WARNING] */
+.markdown-body .callout { margin: 1.5em 0; padding: 0.75em 1em 0.75em 1.25em; border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--paper-2); }
+.markdown-body .callout > :last-child { margin-bottom: 0; }
+.markdown-body .callout-title { margin: 0 0 0.25em; font-family: var(--font-ui); font-weight: 700; font-size: 0.9em; color: var(--accent); }
+.markdown-body .callout-tip { border-left-color: var(--ok); }
+.markdown-body .callout-tip .callout-title { color: var(--ok); }
+.markdown-body .callout-warning { border-left-color: var(--danger); }
+.markdown-body .callout-warning .callout-title { color: var(--danger); }

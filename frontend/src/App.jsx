@@ -7,6 +7,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import LibraryPage from "./pages/LibraryPage";
 import BookPage from "./pages/BookPage";
 import ReaderPage from "./pages/ReaderPage";
+import WritePage from "./pages/WritePage";
 
 const page = (title) => <PlaceholderPage title={title} />;
 
@@ -18,8 +19,8 @@ export default function App() {
       <Route element={<ReaderShell />}>
         <Route path="/" element={<LibraryPage />} />
         <Route path="/posts/:slug" element={<BookPage />} />
-        <Route path="/write" element={<RequireGrade min={2}>{page("글쓰기")}</RequireGrade>} />
-        <Route path="/write/:slug" element={<RequireGrade min={2}>{page("글 수정")}</RequireGrade>} />
+        <Route path="/write" element={<RequireGrade min={2}><WritePage /></RequireGrade>} />
+        <Route path="/write/:slug" element={<RequireGrade min={2}><WritePage /></RequireGrade>} />
         <Route path="/login" element={page("로그인")} />
         <Route path="/signup" element={page("가입")} />
         <Route path="*" element={<NotFoundPage />} />
