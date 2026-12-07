@@ -149,6 +149,19 @@ class CommentServiceImplTest {
     }
 
     @Test
+    void commentOfAnotherPostCannotBeEditedOrDeletedThroughThisPost() {
+        MemberPrincipal alice = member(1, MemberGrade.MEMBER, "앨리스");
+        Comment other = new Comment(99L, null, 1L, "다른 글 댓글", OffsetDateTime.now());
+        ReflectionTestUtils.setField(other, "id", 556L);
+        store.add(other);
+
+        assertStatus(() -> service.update("a-post", 556L, body("고침", null), alice), HttpStatus.NOT_FOUND);
+        assertStatus(() -> service.delete("a-post", 556L, alice), HttpStatus.NOT_FOUND);
+        assertThat(other.getBody()).isEqualTo("다른 글 댓글");
+        assertThat(other.isDeleted()).isFalse();
+    }
+
+    @Test
     void onlyAuthorOrAdminCanDelete() {
         MemberPrincipal alice = member(1, MemberGrade.MEMBER, "앨리스");
         MemberPrincipal bob = member(2, MemberGrade.MEMBER, "밥");

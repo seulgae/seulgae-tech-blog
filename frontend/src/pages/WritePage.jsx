@@ -71,15 +71,15 @@ export default function WritePage() {
         setCategoryId(p.categoryId ?? "");
         setTagsText((p.tags ?? []).join(", "));
         setBodyMd(p.bodyMd ?? "");
-        setSaved(JSON.stringify([p.title ?? "", p.summary ?? "", p.categoryId ?? "", (p.tags ?? []).join(", "), p.bodyMd ?? ""]));
+        setSaved(JSON.stringify([p.slug, p.title ?? "", p.summary ?? "", p.categoryId ?? "", (p.tags ?? []).join(", "), p.bodyMd ?? ""]));
         setLoading(false);
       })
       .catch((e) => { if (alive) { setError(e.message); setLoadFailed(true); setLoading(false); } });
     return () => { alive = false; };
   }, [editing, editSlug]);
 
-  const current = JSON.stringify([title, summary, categoryId, tagsText, bodyMd]);
-  const dirty = !loading && !loadFailed && current !== (saved ?? JSON.stringify(["", "", "", "", ""]));
+  const current = JSON.stringify([slug, title, summary, categoryId, tagsText, bodyMd]);
+  const dirty = !loading && !loadFailed && current !== (saved ?? JSON.stringify(["", "", "", "", "", ""]));
 
   // 저장하지 않은 내용이 있으면 탭을 닫거나 새로고침할 때 한 번 물어봅니다.
   useEffect(() => {

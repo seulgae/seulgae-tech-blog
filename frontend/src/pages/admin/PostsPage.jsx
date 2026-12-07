@@ -16,7 +16,7 @@ export default function PostsPage() {
 
   useEffect(() => {
     let alive = true;
-    adminApi.posts({ includeDeleted, page, size }).then((d) => alive && setData(d)).catch((e) => alive && setError(e.message));
+    adminApi.posts({ includeDeleted, page, size }).then((d) => { if (alive) { setData(d); setError(""); } }).catch((e) => alive && setError(e.message));
     return () => { alive = false; };
   }, [includeDeleted, page, tick]);
 

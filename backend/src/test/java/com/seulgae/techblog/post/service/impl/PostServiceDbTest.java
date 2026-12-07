@@ -13,6 +13,7 @@ import com.seulgae.techblog.post.repository.PostRepository;
 import com.seulgae.techblog.post.service.PostService;
 import java.time.OffsetDateTime;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -73,9 +74,14 @@ class PostServiceDbTest {
 
     @BeforeEach
     void clean() {
-        jdbc.update("DELETE FROM posts");
-        jdbc.update("DELETE FROM users WHERE username LIKE 't4_%'");
+        cleanUp();
         admin = user("t4_admin", 3, "관리자");
+    }
+
+    @AfterEach
+    void cleanUp() {
+        jdbc.update("DELETE FROM posts");
+        jdbc.update("DELETE FROM users WHERE username LIKE 't4\\_%' ESCAPE '\\'");
     }
 
     @Test

@@ -126,6 +126,14 @@ class PostServiceImplTest {
     }
 
     @Test
+    void 권한_없는_수정은_slug나_카테고리_검증보다_먼저_거절된다() {
+        MemberPrincipal op = member(2, MemberGrade.OPERATOR, "운영자");
+        post(3L);
+        PostRequestDTO other = new PostRequestDTO("other-slug", "제목", "요약", "java", List.of(), "본문");
+        assertForbidden(() -> service.update("a-post", other, op));
+    }
+
+    @Test
     void 작성자_없는_글은_운영자가_수정할_수_없다() {
         MemberPrincipal op = member(2, MemberGrade.OPERATOR, "운영자");
         post(null);

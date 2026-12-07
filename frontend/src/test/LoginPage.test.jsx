@@ -53,5 +53,27 @@ describe("LoginPage", () => {
     expect(safeNext("/\\evil.com")).toBe("/");
     expect(safeNext("https://evil.com")).toBe("/");
     expect(safeNext(null)).toBe("/");
+    expect(safeNext("/a\\b")).toBe("/");
+    expect(safeNext("/a\tb")).toBe("/");
+    expect(safeNext("/a\nb")).toBe("/");
+  });
+
+  it("generic 401 shows friendly credentials message", async () => {
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 401, body: {} }),
+      "GET /api/auth/csrf": { status: 200, body: {} },
+      "POST /api/auth/login": () => ({ status: 401, body: {} }),
+    });
+    view("/login");
+    await fill();
+    expect(await screen.findByRole("alert")).toHaveTextContent("아이디 또는 비밀번호가 맞지 않습니다.");
+  });
+
+  it("logged-in user is redirected away from login", async () => {
+    mockApi({
+      "GET /api/auth/me": { id: 1, username: "reader1", name: "독자", grade: "MEMBER" },
+    });
+    view("/login?next=%2Fposts%2Fa");
+    await waitFor(() => expect(screen.getByText("도착 화면")).toBeInTheDocument());
   });
 });

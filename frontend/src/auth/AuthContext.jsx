@@ -30,8 +30,13 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await authApi.logout();
-    setMe(null);
+    try {
+      await authApi.logout();
+    } catch {
+      // 서버 응답과 관계없이 화면에서는 로그아웃한 상태로 만듭니다.
+    } finally {
+      setMe(null);
+    }
   }, []);
 
   const value = useMemo(() => ({ me, loading, login, logout, refresh }), [me, loading, login, logout, refresh]);

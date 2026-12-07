@@ -102,12 +102,12 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional
     public PostDetailResponseDTO update(String slug, PostRequestDTO request, MemberPrincipal principal) {
+        Post post = findLive(slug);
+        requireEditable(post, principal);
         if (!slug.equals(request.slug())) {
             throw ApiException.badRequest("주소(slug)는 바꿀 수 없습니다.");
         }
         requireCategory(request.categoryId());
-        Post post = findLive(slug);
-        requireEditable(post, principal);
         post.update(request.title().strip(), request.summary().strip(), request.bodyMd(), request.categoryId(),
                 tags(request), OffsetDateTime.now(clock));
         return get(slug, principal);

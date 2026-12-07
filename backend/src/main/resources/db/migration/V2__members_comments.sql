@@ -21,8 +21,10 @@ UPDATE users
 
 ALTER TABLE users
     ALTER COLUMN email SET NOT NULL,
-    ALTER COLUMN name SET NOT NULL,
-    ADD CONSTRAINT uk_users_email UNIQUE (email);
+    ALTER COLUMN name SET NOT NULL;
+
+-- 이메일은 대소문자 구분 없이 유일하다(서비스도 소문자로 저장한다).
+CREATE UNIQUE INDEX uk_users_email_lower ON users (lower(email));
 
 ALTER TABLE users DROP COLUMN role;
 

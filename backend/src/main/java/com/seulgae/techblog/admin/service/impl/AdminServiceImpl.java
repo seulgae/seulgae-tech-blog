@@ -125,6 +125,9 @@ public class AdminServiceImpl implements AdminService {
     @Transactional
     public AdminMemberResponseDTO changeStatus(long id, String status, MemberPrincipal actor) {
         MemberStatus newStatus = parseStatus(status);
+        if (newStatus == MemberStatus.PENDING) {
+            throw ApiException.badRequest("승인 대기 상태로는 바꿀 수 없습니다.");
+        }
         Member target = findMember(id);
         guardProtected(target, actor, newStatus != MemberStatus.ACTIVE);
         target.changeStatus(newStatus, actor.id(), OffsetDateTime.now(clock));

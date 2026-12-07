@@ -29,7 +29,6 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 @Configuration
 public class SecurityConfig {
 
-    // import·create-admin 처럼 웹 서버 없이(web-application-type=none) 실행할 때는 필터 체인을 만들지 않는다.
     /**
      * 요청 접근 규칙과 CSRF·세션 정책을 담은 보안 필터 체인을 만든다.
      *
@@ -42,6 +41,7 @@ public class SecurityConfig {
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     public SecurityFilterChain securityFilterChain(HttpSecurity http, MemberRepository memberRepository)
             throws Exception {
+        // import·create-admin 처럼 웹 서버 없이(web-application-type=none) 실행할 때는 필터 체인을 만들지 않는다.
         CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
         // SPA 가 쿠키 값을 그대로 헤더에 싣도록 마스킹하지 않은 토큰을 비교한다.
         csrfHandler.setCsrfRequestAttributeName(null);

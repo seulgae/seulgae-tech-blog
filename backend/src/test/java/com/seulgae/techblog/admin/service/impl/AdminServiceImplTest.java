@@ -125,6 +125,14 @@ class AdminServiceImplTest {
     }
 
     @Test
+    void cannotSetStatusToPending() {
+        Member m = member(5, MemberGrade.MEMBER, MemberStatus.ACTIVE);
+
+        assertApi(() -> service.changeStatus(5, "PENDING", ADMIN), HttpStatus.BAD_REQUEST, "승인 대기 상태로는 바꿀 수 없습니다.");
+        assertThat(m.getStatus()).isEqualTo(MemberStatus.ACTIVE);
+    }
+
+    @Test
     void cannotDemoteOrSuspendLastAdmin() {
         Member last = member(2, MemberGrade.ADMIN, MemberStatus.ACTIVE);
         when(members.countByGradeAndStatus(MemberGrade.ADMIN, MemberStatus.ACTIVE)).thenReturn(1L);

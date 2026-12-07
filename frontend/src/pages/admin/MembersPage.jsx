@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { adminApi } from "../../api/client";
 import "../../styles/admin.css";
@@ -17,13 +17,20 @@ export default function MembersPage() {
   const [members, setMembers] = useState(null);
   const [error, setError] = useState("");
 
-  const load = useCallback(() => adminApi.members(status).then(setMembers).catch((e) => setError(e.message)), [status]);
+  const latest = useRef(0);
+  // 가장 나중에 보낸 요청의 응답만 화면에 반영합니다(탭을 빨리 바꿀 때 이전 응답이 덮어쓰는 것을 막습니다).
+  const load = useCallback(() => {
+    const ticket = ++latest.current;
+    return adminApi.members(status)
+      .then((m) => { if (ticket === latest.current) { setMembers(m); setError(""); } })
+      .catch((e) => { if (ticket === latest.current) setError(e.message); });
+  }, [status]);
   useEffect(() => {
     setMembers(null);
-    let alive = true;
-    adminApi.members(status).then((m) => alive && setMembers(m)).catch((e) => alive && setError(e.message));
-    return () => { alive = false; };
-  }, [status]);
+    setError("");
+    load();
+    return () => { latest.current += 1; };
+  }, [load]);
 
   const run = async (action) => {
     setError("");

@@ -140,13 +140,24 @@ class AdminDbTest {
      * 마지막 관리자 규칙 자체는 AdminServiceImplTest 가 확인한다.
      */
     @Test
-    void cannotDemoteLastAdmin() throws Exception {
+    void cannotChangeOwnGrade() throws Exception {
         MockHttpSession admin = login("t6_admin", 3);
 
         mvc.perform(put("/api/admin/members/" + userId("t6_admin") + "/grade").session(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"grade\":1}"))
                 .andExpect(status().isConflict());
         assertThat(count("SELECT grade FROM users WHERE username = 't6_admin'")).isEqualTo(3);
+    }
+
+    @Test
+    void cannotSetStatusToPending() throws Exception {
+        MockHttpSession admin = login("t6_admin", 3);
+        long target = userId("t6_admin");
+
+        mvc.perform(put("/api/admin/members/" + target + "/status").session(admin).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PENDING\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("승인 대기 상태로는 바꿀 수 없습니다."));
     }
 
     @Test

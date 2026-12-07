@@ -14,7 +14,7 @@ export default function CommentsPage() {
 
   useEffect(() => {
     let alive = true;
-    adminApi.comments({ page, size: 20 }).then((d) => alive && setData(d)).catch((e) => alive && setError(e.message));
+    adminApi.comments({ page, size: 20 }).then((d) => { if (alive) { setData(d); setError(""); } }).catch((e) => alive && setError(e.message));
     return () => { alive = false; };
   }, [page, tick]);
 
