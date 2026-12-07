@@ -27,8 +27,20 @@ public class User {
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
+    @Column(nullable = false)
+    private short grade;
+
+    @Column(nullable = false, length = 254)
+    private String email;
+
+    @Column(nullable = false, length = 50)
+    private String name;
+
+    @Column(name = "signup_source", nullable = false, length = 100)
+    private String signupSource;
+
     @Column(nullable = false, length = 20)
-    private String role;
+    private String status;
 
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -39,13 +51,18 @@ public class User {
     public User(String username, String passwordHash, String role) {
         this.username = username;
         this.passwordHash = passwordHash;
-        this.role = role;
+        this.grade = (short) ("ADMIN".equals(role) ? 3 : 1);
+        this.email = username + "@local.invalid";
+        this.name = username;
+        this.signupSource = "";
+        this.status = "ACTIVE";
     }
 
     public Long getId() { return id; }
     public String getUsername() { return username; }
     public String getPasswordHash() { return passwordHash; }
-    public String getRole() { return role; }
+    /** 등급에서 구한 권한 이름이다. 3 이면 ADMIN 이다(회원 도메인은 Task 3 에서 확장). */
+    public String getRole() { return grade == 3 ? "ADMIN" : "USER"; }
 
     public void changePasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
