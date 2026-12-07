@@ -43,7 +43,7 @@ class MemberAuthDbTest {
     @BeforeEach
     @AfterEach
     void cleanUp() {
-        jdbc.update("DELETE FROM users WHERE username LIKE 't3\\_%'");
+        jdbc.update("DELETE FROM tb_blog_member WHERE username LIKE 't3\\_%'");
     }
 
     private void signup(String username, String email) throws Exception {
@@ -63,7 +63,7 @@ class MemberAuthDbTest {
 
     private Cookie activeLogin(String username, int grade) throws Exception {
         signup(username, username + "@example.com");
-        jdbc.update("UPDATE users SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
+        jdbc.update("UPDATE tb_blog_member SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
         Cookie session = mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content(loginBody(username)))
                 .andExpect(status().isOk())
@@ -78,7 +78,7 @@ class MemberAuthDbTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.username").value("t3_new"))
                 .andExpect(jsonPath("$.status").value("PENDING"));
-        assertThat(jdbc.queryForMap("SELECT grade, status, email FROM users WHERE username = 't3_new'"))
+        assertThat(jdbc.queryForMap("SELECT grade, status, email FROM tb_blog_member WHERE username = 't3_new'"))
                 .containsEntry("grade", 1).containsEntry("status", "PENDING")
                 .containsEntry("email", "t3_new@example.com");
     }
@@ -115,14 +115,14 @@ class MemberAuthDbTest {
     @Test
     void suspendedMemberSessionIsRejectedOnNextRequest() throws Exception {
         Cookie session = activeLogin("t3_suspend", 1);
-        jdbc.update("UPDATE users SET status = 'SUSPENDED' WHERE username = 't3_suspend'");
+        jdbc.update("UPDATE tb_blog_member SET status = 'SUSPENDED' WHERE username = 't3_suspend'");
         mvc.perform(get("/api/auth/me").cookie(session)).andExpect(status().isUnauthorized());
     }
 
     @Test
     void demotedOperatorLosesWriteOnNextRequest() throws Exception {
         Cookie session = activeLogin("t3_operator", 2);
-        jdbc.update("UPDATE users SET grade = 1 WHERE username = 't3_operator'");
+        jdbc.update("UPDATE tb_blog_member SET grade = 1 WHERE username = 't3_operator'");
         mvc.perform(post("/api/posts").cookie(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"slug":"t3-post","title":"제목","summary":"요약","categoryId":"java","tags":[],"bodyMd":"본문"}

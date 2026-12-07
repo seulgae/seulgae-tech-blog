@@ -16,7 +16,7 @@ import java.time.OffsetDateTime;
  * @see CommentRepository
  */
 @Entity
-@Table(name = "comments")
+@Table(name = "tb_blog_comment")
 public class Comment {
 
     @Id

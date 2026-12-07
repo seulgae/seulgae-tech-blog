@@ -54,14 +54,14 @@ class PostServiceDbTest {
     private MemberPrincipal admin;
 
     private MemberPrincipal user(String username, int grade, String name) {
-        jdbc.update("INSERT INTO users (username, password_hash, email, name, signup_source, grade, status) "
+        jdbc.update("INSERT INTO tb_blog_member (username, password_hash, email, name, signup_source, grade, status) "
                 + "VALUES (?, 'x', ?, ?, '', ?, 'ACTIVE')", username, username + "@example.com", name, grade);
-        Long id = jdbc.queryForObject("SELECT id FROM users WHERE username = ?", Long.class, username);
+        Long id = jdbc.queryForObject("SELECT id FROM tb_blog_member WHERE username = ?", Long.class, username);
         return new MemberPrincipal(id, username);
     }
 
     private void setGrade(MemberPrincipal who, int grade) {
-        jdbc.update("UPDATE users SET grade = ? WHERE id = ?", grade, who.id());
+        jdbc.update("UPDATE tb_blog_member SET grade = ? WHERE id = ?", grade, who.id());
     }
 
     private static void assertForbidden(Runnable action) {
@@ -80,8 +80,8 @@ class PostServiceDbTest {
 
     @AfterEach
     void cleanUp() {
-        jdbc.update("DELETE FROM posts");
-        jdbc.update("DELETE FROM users WHERE username LIKE 't4\\_%' ESCAPE '\\'");
+        jdbc.update("DELETE FROM tb_blog_post");
+        jdbc.update("DELETE FROM tb_blog_member WHERE username LIKE 't4\\_%' ESCAPE '\\'");
     }
 
     @Test
@@ -89,7 +89,7 @@ class PostServiceDbTest {
         MemberPrincipal op = user("t4_op1", 2, "운영자1");
         var created = postService.create(request("by-op", "java", List.of(), "x"), op);
         assertThat(created.authorName()).isEqualTo("운영자1");
-        assertThat(jdbc.queryForObject("SELECT author_id FROM posts WHERE slug = 'by-op'", Long.class)).isEqualTo(op.id());
+        assertThat(jdbc.queryForObject("SELECT author_id FROM tb_blog_post WHERE slug = 'by-op'", Long.class)).isEqualTo(op.id());
     }
 
     @Test
@@ -188,7 +188,7 @@ class PostServiceDbTest {
         assertThat(postService.list(new PostListRequestDTO(null, null, null, 0, 20)).total()).isZero();
         assertThatThrownBy(() -> postService.create(request("my-post", "java", List.of(), "x"), admin))
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM posts WHERE slug='my-post'", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_blog_post WHERE slug='my-post'", Integer.class)).isEqualTo(1);
     }
 
     @Test

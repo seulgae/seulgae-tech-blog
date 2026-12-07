@@ -47,19 +47,19 @@ class AdminDbTest {
     @BeforeEach
     @AfterEach
     void cleanUp() {
-        jdbc.update("DELETE FROM comments WHERE post_id IN (SELECT id FROM posts WHERE slug LIKE 't6-%')");
-        jdbc.update("DELETE FROM posts WHERE slug LIKE 't6-%'");
-        jdbc.update("DELETE FROM users WHERE username LIKE 't6\\_%'");
+        jdbc.update("DELETE FROM tb_blog_comment WHERE post_id IN (SELECT id FROM tb_blog_post WHERE slug LIKE 't6-%')");
+        jdbc.update("DELETE FROM tb_blog_post WHERE slug LIKE 't6-%'");
+        jdbc.update("DELETE FROM tb_blog_member WHERE username LIKE 't6\\_%'");
     }
 
     private void insertPost(String slug, String categoryId, boolean deleted) {
-        jdbc.update("INSERT INTO posts (slug, title, summary, body_md, category_id, tags, created_at, updated_at, deleted_at)"
+        jdbc.update("INSERT INTO tb_blog_post (slug, title, summary, body_md, category_id, tags, created_at, updated_at, deleted_at)"
                 + " VALUES (?, '제목', '요약', '본문', ?, ARRAY[]::text[], now(), now(), "
                 + (deleted ? "now()" : "NULL") + ")", slug, categoryId);
     }
 
     private long userId(String username) {
-        return jdbc.queryForObject("SELECT id FROM users WHERE username = ?", Long.class, username);
+        return jdbc.queryForObject("SELECT id FROM tb_blog_member WHERE username = ?", Long.class, username);
     }
 
     private void signup(String username) throws Exception {
@@ -71,7 +71,7 @@ class AdminDbTest {
 
     private Cookie login(String username, int grade) throws Exception {
         signup(username);
-        jdbc.update("UPDATE users SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
+        jdbc.update("UPDATE tb_blog_member SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
         // Spring Session JDBC 는 SESSION 쿠키로 세션을 찾으므로 로그인 응답의 쿠키를 다음 요청에 싣는다.
         return mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD + "\"}"))
@@ -85,7 +85,7 @@ class AdminDbTest {
 
     @Test
     void dashboardCountsMatchData() throws Exception {
-        List<String> categories = jdbc.queryForList("SELECT id FROM categories ORDER BY sort_order LIMIT 2", String.class);
+        List<String> categories = jdbc.queryForList("SELECT id FROM tb_blog_category ORDER BY sort_order LIMIT 2", String.class);
         insertPost("t6-a", categories.get(0), false);
         insertPost("t6-b", categories.get(0), false);
         insertPost("t6-c", categories.get(1), true);
@@ -93,21 +93,21 @@ class AdminDbTest {
         signup("t6_pending");
 
         mvc.perform(get("/api/admin/dashboard").cookie(admin)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalPosts").value(count("SELECT count(*) FROM posts WHERE deleted_at IS NULL")))
-                .andExpect(jsonPath("$.deletedPosts").value(count("SELECT count(*) FROM posts WHERE deleted_at IS NOT NULL")))
-                .andExpect(jsonPath("$.postsThisMonth").value(count("SELECT count(*) FROM posts WHERE deleted_at IS NULL"
+                .andExpect(jsonPath("$.totalPosts").value(count("SELECT count(*) FROM tb_blog_post WHERE deleted_at IS NULL")))
+                .andExpect(jsonPath("$.deletedPosts").value(count("SELECT count(*) FROM tb_blog_post WHERE deleted_at IS NOT NULL")))
+                .andExpect(jsonPath("$.postsThisMonth").value(count("SELECT count(*) FROM tb_blog_post WHERE deleted_at IS NULL"
                         + " AND created_at >= " + MONTH_START + " AND created_at < " + MONTH_START + " + interval '1 month'")))
                 .andExpect(jsonPath("$.byCategory.length()").value(count(
-                        "SELECT count(DISTINCT category_id) FROM posts WHERE deleted_at IS NULL")))
+                        "SELECT count(DISTINCT category_id) FROM tb_blog_post WHERE deleted_at IS NULL")))
                 .andExpect(jsonPath("$.byCategory[?(@.categoryId=='" + categories.get(0) + "')].count").value(
-                        count("SELECT count(*) FROM posts WHERE deleted_at IS NULL AND category_id = '"
+                        count("SELECT count(*) FROM tb_blog_post WHERE deleted_at IS NULL AND category_id = '"
                                 + categories.get(0) + "'")))
-                .andExpect(jsonPath("$.membersByGrade['1']").value(count("SELECT count(*) FROM users WHERE grade = 1")))
-                .andExpect(jsonPath("$.membersByGrade['3']").value(count("SELECT count(*) FROM users WHERE grade = 3")))
-                .andExpect(jsonPath("$.membersByStatus.PENDING").value(count("SELECT count(*) FROM users WHERE status = 'PENDING'")))
-                .andExpect(jsonPath("$.pendingMembers").value(count("SELECT count(*) FROM users WHERE status = 'PENDING'")))
+                .andExpect(jsonPath("$.membersByGrade['1']").value(count("SELECT count(*) FROM tb_blog_member WHERE grade = 1")))
+                .andExpect(jsonPath("$.membersByGrade['3']").value(count("SELECT count(*) FROM tb_blog_member WHERE grade = 3")))
+                .andExpect(jsonPath("$.membersByStatus.PENDING").value(count("SELECT count(*) FROM tb_blog_member WHERE status = 'PENDING'")))
+                .andExpect(jsonPath("$.pendingMembers").value(count("SELECT count(*) FROM tb_blog_member WHERE status = 'PENDING'")))
                 .andExpect(jsonPath("$.recentPosts.length()").value(Math.min(5,
-                        count("SELECT count(*) FROM posts WHERE deleted_at IS NULL"))));
+                        count("SELECT count(*) FROM tb_blog_post WHERE deleted_at IS NULL"))));
     }
 
     @Test
@@ -120,9 +120,9 @@ class AdminDbTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ACTIVE\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
 
-        assertThat(jdbc.queryForObject("SELECT approved_by FROM users WHERE id = ?", Long.class, pendingId))
+        assertThat(jdbc.queryForObject("SELECT approved_by FROM tb_blog_member WHERE id = ?", Long.class, pendingId))
                 .isEqualTo(userId("t6_admin"));
-        assertThat(jdbc.queryForObject("SELECT approved_at IS NOT NULL FROM users WHERE id = ?", Boolean.class, pendingId))
+        assertThat(jdbc.queryForObject("SELECT approved_at IS NOT NULL FROM tb_blog_member WHERE id = ?", Boolean.class, pendingId))
                 .isTrue();
         // 거절했던 회원도 다시 ACTIVE 로 바꿀 수 있다.
         mvc.perform(put("/api/admin/members/" + pendingId + "/status").cookie(admin).with(csrf())
@@ -146,7 +146,7 @@ class AdminDbTest {
         mvc.perform(put("/api/admin/members/" + userId("t6_admin") + "/grade").cookie(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"grade\":1}"))
                 .andExpect(status().isConflict());
-        assertThat(count("SELECT grade FROM users WHERE username = 't6_admin'")).isEqualTo(3);
+        assertThat(count("SELECT grade FROM tb_blog_member WHERE username = 't6_admin'")).isEqualTo(3);
     }
 
     @Test
@@ -172,7 +172,7 @@ class AdminDbTest {
 
     @Test
     void restoreDeletedPost() throws Exception {
-        String category = jdbc.queryForObject("SELECT id FROM categories LIMIT 1", String.class);
+        String category = jdbc.queryForObject("SELECT id FROM tb_blog_category LIMIT 1", String.class);
         insertPost("t6-gone", category, true);
         Cookie admin = login("t6_admin", 3);
 
