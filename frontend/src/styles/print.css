@@ -1,0 +1,22 @@
+/* 인쇄: 뷰어 메뉴·댓글 입력을 숨기고 흰 종이에 한 단으로. */
+@media print {
+  .reader-toolbar, .reader-panel, .paged-gutter, [data-slot="comments"] form, .comment-form { display: none !important; }
+  .reader, .reader[data-reader-theme] {
+    position: static !important; overflow: visible !important; min-height: 0 !important;
+    --paper: #fff; --paper-2: #f5f5f5; --ink: #000; --ink-2: #444; --line: #ccc; --code-bg: #f5f5f5;
+    background: #fff !important; color: #000 !important;
+  }
+  .paged-viewport { position: static !important; overflow: visible !important; }
+  .paged-columns {
+    columns: auto !important; column-width: auto !important; height: auto !important; width: auto !important;
+    margin: 0 !important; transform: none !important;
+  }
+  .scroll-view { padding: 0 !important; }
+  .reader-content { font-size: 11pt !important; line-height: 1.7 !important; }
+  .reader-content :is(pre, table, img, blockquote) { max-height: none !important; overflow: visible !important; }
+  .reader-content pre { white-space: pre-wrap; word-break: break-word; }
+  pre { white-space: pre-wrap; }
+  .reader-content :is(h1, h2, h3) { break-after: avoid; }
+  .reader-content :is(pre, table, img, blockquote) { break-inside: avoid; }
+  @page { margin: 18mm 16mm; }
+}
