@@ -6,6 +6,7 @@ import PlaceholderPage from "./pages/PlaceholderPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import LibraryPage from "./pages/LibraryPage";
 import BookPage from "./pages/BookPage";
+import ReaderPage from "./pages/ReaderPage";
 
 const page = (title) => <PlaceholderPage title={title} />;
 
@@ -13,10 +14,10 @@ const page = (title) => <PlaceholderPage title={title} />;
 export default function App() {
   return (
     <Routes>
+      <Route path="/posts/:slug/read" element={<ReaderPage />} />
       <Route element={<ReaderShell />}>
         <Route path="/" element={<LibraryPage />} />
         <Route path="/posts/:slug" element={<BookPage />} />
-        <Route path="/posts/:slug/read" element={page("뷰어")} />
         <Route path="/write" element={<RequireGrade min={2}>{page("글쓰기")}</RequireGrade>} />
         <Route path="/write/:slug" element={<RequireGrade min={2}>{page("글 수정")}</RequireGrade>} />
         <Route path="/login" element={page("로그인")} />
