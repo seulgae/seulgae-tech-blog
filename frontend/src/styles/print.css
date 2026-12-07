@@ -1,22 +1,18 @@
-/* 인쇄: 뷰어 메뉴·댓글 입력을 숨기고 흰 종이에 한 단으로. */
+/* 인쇄: 헤더·목차·댓글 입력·이전/다음 글을 숨기고 흰 종이에 한 단으로. */
 @media print {
-  .reader-toolbar, .reader-panel, .paged-gutter, [data-slot="comments"] form, .comment-form { display: none !important; }
-  .reader, .reader[data-reader-theme] {
-    position: static !important; overflow: visible !important; min-height: 0 !important;
-    --paper: #fff; --paper-2: #f5f5f5; --ink: #000; --ink-2: #444; --line: #ccc; --code-bg: #f5f5f5;
-    background: #fff !important; color: #000 !important;
+  .site-header, .site-footer, .reading-progress, .post-aside, .toc-mobile, .post-tools, .post-nav,
+  [data-slot="comments"] form, .comment-form, .comment-actions { display: none !important; }
+  :root, [data-theme="dark"] {
+    --paper: #fff; --paper-2: #fff; --ink: #000; --ink-2: #444; --line: #ccc; --code-bg: #f3f3f3;
+    --code-block-bg: #f5f5f5; --code-block-ink: #000; --accent: #1d4ed8; --accent-soft: #f3f6fb;
   }
-  .paged-viewport { position: static !important; overflow: visible !important; }
-  .paged-columns {
-    columns: auto !important; column-width: auto !important; height: auto !important; width: auto !important;
-    margin: 0 !important; transform: none !important;
-  }
-  .scroll-view { padding: 0 !important; }
-  .reader-content { font-size: 11pt !important; line-height: 1.7 !important; }
-  .reader-content :is(pre, table, img, blockquote) { max-height: none !important; overflow: visible !important; }
-  .reader-content pre { white-space: pre-wrap; word-break: break-word; }
-  pre { white-space: pre-wrap; }
-  .reader-content :is(h1, h2, h3) { break-after: avoid; }
-  .reader-content :is(pre, table, img, blockquote) { break-inside: avoid; }
+  body { background: #fff !important; color: #000 !important; }
+  .site-main { padding: 0 !important; }
+  .post-layout { display: block !important; padding: 0 !important; }
+  .markdown-body { font-size: 11pt !important; line-height: 1.7 !important; }
+  .markdown-body pre { white-space: pre-wrap; word-break: break-word; }
+  .markdown-body :is(h1, h2, h3) { break-after: avoid; }
+  .markdown-body :is(pre, table, img, blockquote) { break-inside: avoid; }
+  .hljs-keyword, .hljs-string, .hljs-title, .hljs-number, .hljs-comment { color: inherit !important; }
   @page { margin: 18mm 16mm; }
 }

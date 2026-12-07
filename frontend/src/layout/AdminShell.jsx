@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
-/** 관리자 전용 틀: 종이 느낌 없이 깔끔한 대시보드. */
+/** 관리자 전용 틀: 블로그와 같은 블루 톤의 대시보드. */
 export default function AdminShell() {
   const { me } = useAuth();
   return (
@@ -11,7 +11,7 @@ export default function AdminShell() {
         <span style={{ flex: 1 }} />
         <div className="shell-user">
           <span>{me?.name}</span>
-          <Link to="/">서재로</Link>
+          <Link to="/">블로그로</Link>
         </div>
       </header>
       <div className="admin-body">

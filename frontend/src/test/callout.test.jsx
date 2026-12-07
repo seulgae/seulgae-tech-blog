@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import MarkdownView from "../reader/MarkdownView";
+import MarkdownView from "../components/MarkdownView";
 
 const view = (source) => render(<MemoryRouter><MarkdownView source={source} /></MemoryRouter>).container;
 

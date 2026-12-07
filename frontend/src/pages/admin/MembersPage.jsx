@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { adminApi } from "../../api/client";
 import "../../styles/admin.css";
+import usePageTitle from "../../components/usePageTitle";
 
 const TABS = [
   ["PENDING", "승인 대기"], ["ACTIVE", "활동 중"], ["SUSPENDED", "정지"], ["REJECTED", "거절"],
@@ -11,6 +12,7 @@ const fmt = (iso) => (iso ? iso.slice(0, 10) : "-");
 
 /** 회원 관리: 상태 탭, 승인/거절/정지/해제, 등급 변경. */
 export default function MembersPage() {
+  usePageTitle("회원 관리");
   const [params, setParams] = useSearchParams();
   const requested = params.get("status");
   const status = TABS.some(([k]) => k === requested) ? requested : "PENDING";
