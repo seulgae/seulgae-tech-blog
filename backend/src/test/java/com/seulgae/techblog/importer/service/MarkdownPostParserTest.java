@@ -1,4 +1,4 @@
-package com.seulgae.techblog.importer;
+package com.seulgae.techblog.importer.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -6,6 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.OffsetDateTime;
 import org.junit.jupiter.api.Test;
 
+/**
+ * md 파일 파싱 규칙을 검증하는 테스트이다.
+ *
+ * @author seulgae
+ * @version 1.0, importer 를 command/service 로 분리하며 백업 경로 반영
+ * @see MarkdownPostParser
+ */
 class MarkdownPostParserTest {
 
     @Test

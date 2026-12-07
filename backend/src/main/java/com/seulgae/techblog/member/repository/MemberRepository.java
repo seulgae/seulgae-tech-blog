@@ -76,4 +76,13 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
      * @return 회원 목록
      */
     List<Member> findByStatusOrderByCreatedAtDescIdDesc(MemberStatus status);
+
+    /**
+     * 등급과 상태가 일치하는 회원 중 id 가 가장 작은 회원을 찾는다.
+     *
+     * @param grade 등급
+     * @param status 상태
+     * @return 회원(없으면 비어 있음)
+     */
+    Optional<Member> findFirstByGradeAndStatusOrderByIdAsc(MemberGrade grade, MemberStatus status);
 }

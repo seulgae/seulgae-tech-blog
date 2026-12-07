@@ -1,9 +1,16 @@
-package com.seulgae.techblog.importer;
+package com.seulgae.techblog.importer.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * 옛 블로그 링크 변환 규칙을 검증하는 테스트이다.
+ *
+ * @author seulgae
+ * @version 1.0, importer 를 command/service 로 분리하며 백업 경로 반영
+ * @see LinkRewriter
+ */
 class LinkRewriterTest {
 
     @Test

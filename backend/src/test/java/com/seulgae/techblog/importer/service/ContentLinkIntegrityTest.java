@@ -1,4 +1,4 @@
-package com.seulgae.techblog.importer;
+package com.seulgae.techblog.importer.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -14,10 +14,16 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** 저장소의 content/posts 106편을 실제로 읽어, 변환 후 내부 링크가 모두 있는 글을 가리키는지 확인합니다. */
+/**
+ * 저장소의 backup/posts-md 106편을 실제로 읽어, 변환 후 내부 링크가 모두 있는 글을 가리키는지 확인하는 테스트이다.
+ *
+ * @author seulgae
+ * @version 1.0, importer 를 command/service 로 분리하며 백업 경로 반영
+ * @see LinkRewriter
+ */
 class ContentLinkIntegrityTest {
 
-    private static final Path CONTENT = Path.of("..", "content", "posts");
+    private static final Path CONTENT = Path.of("..", "backup", "posts-md");
     private static final Pattern POST_LINK = Pattern.compile("\\]\\(/posts/([a-z0-9-]+)");
 
     @Test

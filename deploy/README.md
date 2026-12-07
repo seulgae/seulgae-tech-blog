@@ -25,10 +25,10 @@ cd backend; .\gradlew.bat bootJar
 java -jar build\libs\techblog.jar --spring.profiles.active=local,create-admin --spring.main.web-application-type=none --admin.username=seulgae
 ```
 
-글 이전(이미 있는 slug 는 건너뜀):
+글 이전(이미 있는 slug 는 건너뜀, 작성자는 첫 활성 관리자라 관리자 계정을 먼저 만듭니다. md 원본은 `backup/posts-md` 에 백업으로만 두며 DB 가 원본입니다):
 
 ```powershell
-java -jar build\libs\techblog.jar --spring.profiles.active=local,import --spring.main.web-application-type=none --import.dir=..\content\posts
+java -jar build\libs\techblog.jar --spring.profiles.active=local,import --spring.main.web-application-type=none --import.dir=..\backup\posts-md
 ```
 
 ## 운영 서버 준비 (1회, `ssh prd`)
@@ -86,12 +86,11 @@ java -jar build\libs\techblog.jar --spring.profiles.active=local,import --spring
 
 `develop` 에서 확인 → `develop` → `main` PR 병합 → CI(테스트·이미지 게시) → Deploy 워크플로가 서버에 `deploy <run> <sha>` 요청.
 
-첫 배포 뒤 1회:
+첫 배포 뒤 1회(글은 DB 가 원본이며 이미지에 md 를 담지 않으므로 운영의 글 이전은 DB 이전으로 처리합니다):
 
 ```bash
 cd /var/lib/seulgae-techblog
 run() { sudo docker compose --env-file .env --env-file state/current.env -f control/compose.yaml run --rm --no-deps "$@"; }
-run api --spring.profiles.active=prod,import --spring.main.web-application-type=none --import.dir=/app/content/posts
 run -it api --spring.profiles.active=prod,create-admin --spring.main.web-application-type=none --admin.username=seulgae
 ```
 
