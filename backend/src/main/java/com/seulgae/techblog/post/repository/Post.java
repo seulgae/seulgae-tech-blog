@@ -129,6 +129,11 @@ public class Post {
         this.deletedAt = now;
     }
 
+    /** 삭제 처리한 글을 되살린다. */
+    public void restore() {
+        this.deletedAt = null;
+    }
+
     /** @return 글 식별자 */
     public Long getId() { return id; }
 

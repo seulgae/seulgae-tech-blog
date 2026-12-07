@@ -129,6 +129,32 @@ public class Member {
     }
 
     /**
+     * 상태를 바꾼다. 승인 대기·거절 상태에서 ACTIVE 가 되면 승인 시각과 승인한 관리자를 기록한다.
+     *
+     * @param newStatus 새 상태
+     * @param approverId 변경한 관리자 식별자
+     * @param now 변경 시각
+     */
+    public void changeStatus(MemberStatus newStatus, Long approverId, OffsetDateTime now) {
+        boolean approving = newStatus == MemberStatus.ACTIVE
+                && (status == MemberStatus.PENDING || status == MemberStatus.REJECTED);
+        this.status = newStatus;
+        if (approving) {
+            this.approvedAt = now;
+            this.approvedBy = approverId;
+        }
+    }
+
+    /**
+     * 등급을 바꾼다.
+     *
+     * @param newGrade 새 등급
+     */
+    public void changeGrade(MemberGrade newGrade) {
+        this.grade = newGrade;
+    }
+
+    /**
      * 식별자을(를) 반환한다.
      *
      * @return 식별자

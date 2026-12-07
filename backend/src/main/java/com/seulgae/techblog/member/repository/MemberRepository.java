@@ -1,5 +1,6 @@
 package com.seulgae.techblog.member.repository;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -35,4 +36,44 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
      * @return 있으면 true
      */
     boolean existsByEmailIgnoreCase(String email);
+
+    /**
+     * 등급별 회원 수를 센다.
+     *
+     * @param grade 등급
+     * @return 회원 수
+     */
+    long countByGrade(MemberGrade grade);
+
+    /**
+     * 상태별 회원 수를 센다.
+     *
+     * @param status 상태
+     * @return 회원 수
+     */
+    long countByStatus(MemberStatus status);
+
+    /**
+     * 등급과 상태가 모두 일치하는 회원 수를 센다.
+     *
+     * @param grade 등급
+     * @param status 상태
+     * @return 회원 수
+     */
+    long countByGradeAndStatus(MemberGrade grade, MemberStatus status);
+
+    /**
+     * 모든 회원을 가입 최신순으로 조회한다(관리자용).
+     *
+     * @return 회원 목록
+     */
+    List<Member> findAllByOrderByCreatedAtDescIdDesc();
+
+    /**
+     * 상태가 일치하는 회원을 가입 최신순으로 조회한다(관리자용).
+     *
+     * @param status 상태
+     * @return 회원 목록
+     */
+    List<Member> findByStatusOrderByCreatedAtDescIdDesc(MemberStatus status);
 }

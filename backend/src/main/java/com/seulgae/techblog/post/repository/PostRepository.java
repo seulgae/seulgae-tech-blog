@@ -1,6 +1,7 @@
 package com.seulgae.techblog.post.repository;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -87,4 +88,51 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             ORDER BY created_at ASC, id ASC LIMIT 1
             """, nativeQuery = true)
     Optional<Post> findNewer(@Param("createdAt") OffsetDateTime createdAt, @Param("id") Long id);
+
+    /**
+     * 삭제되지 않은 글 수를 센다.
+     *
+     * @return 글 수
+     */
+    long countByDeletedAtIsNull();
+
+    /**
+     * 삭제된 글 수를 센다.
+     *
+     * @return 글 수
+     */
+    long countByDeletedAtIsNotNull();
+
+    /**
+     * 기간 안에 작성된 삭제되지 않은 글 수를 센다.
+     *
+     * @param from 시작 시각(포함)
+     * @param to 끝 시각(미포함)
+     * @return 글 수
+     */
+    long countByDeletedAtIsNullAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(OffsetDateTime from,
+                                                                                OffsetDateTime to);
+
+    /**
+     * 최근 수정한 삭제되지 않은 글 5개를 조회한다.
+     *
+     * @return 글 목록
+     */
+    List<Post> findTop5ByDeletedAtIsNullOrderByUpdatedAtDescIdDesc();
+
+    /**
+     * 삭제된 글을 포함한 모든 글을 최신순으로 한 페이지 조회한다(관리자용).
+     *
+     * @param pageable 페이지 정보
+     * @return 글 페이지
+     */
+    Page<Post> findAllByOrderByCreatedAtDescIdDesc(Pageable pageable);
+
+    /**
+     * 삭제되지 않은 글을 최신순으로 한 페이지 조회한다(관리자용).
+     *
+     * @param pageable 페이지 정보
+     * @return 글 페이지
+     */
+    Page<Post> findByDeletedAtIsNullOrderByCreatedAtDescIdDesc(Pageable pageable);
 }
