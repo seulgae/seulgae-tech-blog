@@ -8,6 +8,8 @@ import LibraryPage from "./pages/LibraryPage";
 import BookPage from "./pages/BookPage";
 import ReaderPage from "./pages/ReaderPage";
 import WritePage from "./pages/WritePage";
+import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
 
 const page = (title) => <PlaceholderPage title={title} />;
 
@@ -21,8 +23,8 @@ export default function App() {
         <Route path="/posts/:slug" element={<BookPage />} />
         <Route path="/write" element={<RequireGrade min={2}><WritePage /></RequireGrade>} />
         <Route path="/write/:slug" element={<RequireGrade min={2}><WritePage /></RequireGrade>} />
-        <Route path="/login" element={page("로그인")} />
-        <Route path="/signup" element={page("가입")} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/admin" element={<RequireGrade min={3}><AdminShell /></RequireGrade>}>
