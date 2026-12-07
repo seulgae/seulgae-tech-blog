@@ -18,7 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpSession;
+import jakarta.servlet.http.Cookie;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -58,22 +58,22 @@ class CommentDbTest {
                 + (deleted ? "now()" : "NULL") + " FROM categories LIMIT 1", slug);
     }
 
-    private MockHttpSession login(String username, int grade) throws Exception {
+    private Cookie login(String username, int grade) throws Exception {
         mvc.perform(post("/api/auth/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD + "\",\"email\":\""
                         + username + "@example.com\",\"name\":\"" + username + "\",\"signupSource\":\"지인\"}"))
                 .andExpect(status().isCreated());
         jdbc.update("UPDATE users SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
-        MockHttpSession session = new MockHttpSession();
-        mvc.perform(post("/api/auth/login").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        // Spring Session JDBC 는 SESSION 쿠키로 세션을 찾으므로 로그인 응답의 쿠키를 다음 요청에 싣는다.
+        return mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk());
-        return session;
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getCookie("SESSION");
     }
 
-    private long write(MockHttpSession session, String body, Long parentId) throws Exception {
+    private long write(Cookie session, String body, Long parentId) throws Exception {
         String json = "{\"body\":\"" + body + "\"" + (parentId == null ? "" : ",\"parentId\":" + parentId) + "}";
-        String response = mvc.perform(post(URL).session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        String response = mvc.perform(post(URL).cookie(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(response, "$.id")).longValue();
@@ -82,11 +82,11 @@ class CommentDbTest {
     @Test
     void memberCanCommentAndReply() throws Exception {
         insertPost(SLUG, false);
-        MockHttpSession alice = login("t5_alice", 1);
+        Cookie alice = login("t5_alice", 1);
         long top = write(alice, "첫 댓글", null);
         write(alice, "답글", top);
 
-        mvc.perform(get(URL).session(alice)).andExpect(status().isOk())
+        mvc.perform(get(URL).cookie(alice)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].body").value("첫 댓글"))
                 .andExpect(jsonPath("$[0].mine").value(true))
                 .andExpect(jsonPath("$[0].replies[0].body").value("답글"));
@@ -95,10 +95,10 @@ class CommentDbTest {
     @Test
     void replyToReplyIsRejected() throws Exception {
         insertPost(SLUG, false);
-        MockHttpSession alice = login("t5_alice", 1);
+        Cookie alice = login("t5_alice", 1);
         long reply = write(alice, "답글", write(alice, "첫 댓글", null));
 
-        mvc.perform(post(URL).session(alice).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post(URL).cookie(alice).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"body\":\"답글의 답글\",\"parentId\":" + reply + "}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("답글에는 답글을 달 수 없습니다."));
@@ -107,8 +107,8 @@ class CommentDbTest {
     @Test
     void bodyOver2000IsRejected() throws Exception {
         insertPost(SLUG, false);
-        MockHttpSession alice = login("t5_alice", 1);
-        mvc.perform(post(URL).session(alice).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        Cookie alice = login("t5_alice", 1);
+        mvc.perform(post(URL).cookie(alice).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"body\":\"" + "가".repeat(2001) + "\"}"))
                 .andExpect(status().isBadRequest());
     }
@@ -116,14 +116,14 @@ class CommentDbTest {
     @Test
     void otherMemberCannotEditComment() throws Exception {
         insertPost(SLUG, false);
-        MockHttpSession alice = login("t5_alice", 1);
-        MockHttpSession bob = login("t5_bob", 1);
+        Cookie alice = login("t5_alice", 1);
+        Cookie bob = login("t5_bob", 1);
         long id = write(alice, "첫 댓글", null);
 
-        mvc.perform(put(URL + "/" + id).session(bob).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put(URL + "/" + id).cookie(bob).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"body\":\"고침\"}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(put(URL + "/" + id).session(alice).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put(URL + "/" + id).cookie(alice).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"body\":\"고침\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.body").value("고침"));
     }
@@ -131,13 +131,13 @@ class CommentDbTest {
     @Test
     void deletedParentWithRepliesShowsPlaceholder() throws Exception {
         insertPost(SLUG, false);
-        MockHttpSession alice = login("t5_alice", 1);
+        Cookie alice = login("t5_alice", 1);
         long top = write(alice, "첫 댓글", null);
         write(alice, "답글", top);
         long lonely = write(alice, "외톨이", null);
 
-        mvc.perform(delete(URL + "/" + top).session(alice).with(csrf())).andExpect(status().isNoContent());
-        mvc.perform(delete(URL + "/" + lonely).session(alice).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(delete(URL + "/" + top).cookie(alice).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(delete(URL + "/" + lonely).cookie(alice).with(csrf())).andExpect(status().isNoContent());
 
         mvc.perform(get(URL)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
@@ -157,9 +157,9 @@ class CommentDbTest {
     @Test
     void commentOnDeletedPostIs404() throws Exception {
         insertPost("t5-gone", true);
-        MockHttpSession alice = login("t5_alice", 1);
+        Cookie alice = login("t5_alice", 1);
         mvc.perform(get("/api/posts/t5-gone/comments")).andExpect(status().isNotFound());
-        mvc.perform(post("/api/posts/t5-gone/comments").session(alice).with(csrf())
+        mvc.perform(post("/api/posts/t5-gone/comments").cookie(alice).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"body\":\"안녕\"}"))
                 .andExpect(status().isNotFound());
     }

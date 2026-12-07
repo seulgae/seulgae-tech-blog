@@ -18,7 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpSession;
+import jakarta.servlet.http.Cookie;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -69,14 +69,14 @@ class AdminDbTest {
                 .andExpect(status().isCreated());
     }
 
-    private MockHttpSession login(String username, int grade) throws Exception {
+    private Cookie login(String username, int grade) throws Exception {
         signup(username);
         jdbc.update("UPDATE users SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
-        MockHttpSession session = new MockHttpSession();
-        mvc.perform(post("/api/auth/login").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        // Spring Session JDBC 는 SESSION 쿠키로 세션을 찾으므로 로그인 응답의 쿠키를 다음 요청에 싣는다.
+        return mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk());
-        return session;
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getCookie("SESSION");
     }
 
     private int count(String sql) {
@@ -89,10 +89,10 @@ class AdminDbTest {
         insertPost("t6-a", categories.get(0), false);
         insertPost("t6-b", categories.get(0), false);
         insertPost("t6-c", categories.get(1), true);
-        MockHttpSession admin = login("t6_admin", 3);
+        Cookie admin = login("t6_admin", 3);
         signup("t6_pending");
 
-        mvc.perform(get("/api/admin/dashboard").session(admin)).andExpect(status().isOk())
+        mvc.perform(get("/api/admin/dashboard").cookie(admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalPosts").value(count("SELECT count(*) FROM posts WHERE deleted_at IS NULL")))
                 .andExpect(jsonPath("$.deletedPosts").value(count("SELECT count(*) FROM posts WHERE deleted_at IS NOT NULL")))
                 .andExpect(jsonPath("$.postsThisMonth").value(count("SELECT count(*) FROM posts WHERE deleted_at IS NULL"
@@ -112,11 +112,11 @@ class AdminDbTest {
 
     @Test
     void approvePendingMember() throws Exception {
-        MockHttpSession admin = login("t6_admin", 3);
+        Cookie admin = login("t6_admin", 3);
         signup("t6_pending");
         long pendingId = userId("t6_pending");
 
-        mvc.perform(put("/api/admin/members/" + pendingId + "/status").session(admin).with(csrf())
+        mvc.perform(put("/api/admin/members/" + pendingId + "/status").cookie(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ACTIVE\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
 
@@ -125,13 +125,13 @@ class AdminDbTest {
         assertThat(jdbc.queryForObject("SELECT approved_at IS NOT NULL FROM users WHERE id = ?", Boolean.class, pendingId))
                 .isTrue();
         // 거절했던 회원도 다시 ACTIVE 로 바꿀 수 있다.
-        mvc.perform(put("/api/admin/members/" + pendingId + "/status").session(admin).with(csrf())
+        mvc.perform(put("/api/admin/members/" + pendingId + "/status").cookie(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"REJECTED\"}"))
                 .andExpect(status().isOk());
-        mvc.perform(put("/api/admin/members/" + pendingId + "/status").session(admin).with(csrf())
+        mvc.perform(put("/api/admin/members/" + pendingId + "/status").cookie(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ACTIVE\"}"))
                 .andExpect(status().isOk());
-        mvc.perform(get("/api/admin/members?status=ACTIVE").session(admin)).andExpect(status().isOk());
+        mvc.perform(get("/api/admin/members?status=ACTIVE").cookie(admin)).andExpect(status().isOk());
     }
 
     /**
@@ -141,9 +141,9 @@ class AdminDbTest {
      */
     @Test
     void cannotChangeOwnGrade() throws Exception {
-        MockHttpSession admin = login("t6_admin", 3);
+        Cookie admin = login("t6_admin", 3);
 
-        mvc.perform(put("/api/admin/members/" + userId("t6_admin") + "/grade").session(admin).with(csrf())
+        mvc.perform(put("/api/admin/members/" + userId("t6_admin") + "/grade").cookie(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"grade\":1}"))
                 .andExpect(status().isConflict());
         assertThat(count("SELECT grade FROM users WHERE username = 't6_admin'")).isEqualTo(3);
@@ -151,10 +151,10 @@ class AdminDbTest {
 
     @Test
     void cannotSetStatusToPending() throws Exception {
-        MockHttpSession admin = login("t6_admin", 3);
+        Cookie admin = login("t6_admin", 3);
         long target = userId("t6_admin");
 
-        mvc.perform(put("/api/admin/members/" + target + "/status").session(admin).with(csrf())
+        mvc.perform(put("/api/admin/members/" + target + "/status").cookie(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PENDING\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("승인 대기 상태로는 바꿀 수 없습니다."));
@@ -162,9 +162,9 @@ class AdminDbTest {
 
     @Test
     void cannotSuspendSelf() throws Exception {
-        MockHttpSession admin = login("t6_admin", 3);
+        Cookie admin = login("t6_admin", 3);
 
-        mvc.perform(put("/api/admin/members/" + userId("t6_admin") + "/status").session(admin).with(csrf())
+        mvc.perform(put("/api/admin/members/" + userId("t6_admin") + "/status").cookie(admin).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"SUSPENDED\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("자기 계정은 바꿀 수 없습니다."));
@@ -174,13 +174,13 @@ class AdminDbTest {
     void restoreDeletedPost() throws Exception {
         String category = jdbc.queryForObject("SELECT id FROM categories LIMIT 1", String.class);
         insertPost("t6-gone", category, true);
-        MockHttpSession admin = login("t6_admin", 3);
+        Cookie admin = login("t6_admin", 3);
 
         mvc.perform(get("/api/posts/t6-gone")).andExpect(status().isNotFound());
-        mvc.perform(get("/api/admin/posts?includeDeleted=true&size=100").session(admin)).andExpect(status().isOk())
+        mvc.perform(get("/api/admin/posts?includeDeleted=true&size=100").cookie(admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[?(@.slug=='t6-gone')].deleted").value(true));
 
-        mvc.perform(post("/api/admin/posts/t6-gone/restore").session(admin).with(csrf()))
+        mvc.perform(post("/api/admin/posts/t6-gone/restore").cookie(admin).with(csrf()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.deleted").value(false));
 
         mvc.perform(get("/api/posts/t6-gone")).andExpect(status().isOk());
@@ -188,10 +188,10 @@ class AdminDbTest {
 
     @Test
     void nonAdminGets403() throws Exception {
-        MockHttpSession operator = login("t6_operator", 2);
+        Cookie operator = login("t6_operator", 2);
 
-        mvc.perform(get("/api/admin/dashboard").session(operator)).andExpect(status().isForbidden());
-        mvc.perform(get("/api/admin/members").session(operator)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/dashboard").cookie(operator)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/members").cookie(operator)).andExpect(status().isForbidden());
         mvc.perform(get("/api/admin/dashboard")).andExpect(status().isUnauthorized());
     }
 }

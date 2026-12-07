@@ -16,7 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpSession;
+import jakarta.servlet.http.Cookie;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -61,13 +61,13 @@ class MemberAuthDbTest {
         return "{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD + "\"}";
     }
 
-    private MockHttpSession activeLogin(String username, int grade) throws Exception {
+    private Cookie activeLogin(String username, int grade) throws Exception {
         signup(username, username + "@example.com");
         jdbc.update("UPDATE users SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
-        MockHttpSession session = new MockHttpSession();
-        mvc.perform(post("/api/auth/login").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        Cookie session = mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content(loginBody(username)))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getCookie("SESSION");
         return session;
     }
 
@@ -79,7 +79,7 @@ class MemberAuthDbTest {
                 .andExpect(jsonPath("$.username").value("t3_new"))
                 .andExpect(jsonPath("$.status").value("PENDING"));
         assertThat(jdbc.queryForMap("SELECT grade, status, email FROM users WHERE username = 't3_new'"))
-                .containsEntry("grade", (short) 1).containsEntry("status", "PENDING")
+                .containsEntry("grade", 1).containsEntry("status", "PENDING")
                 .containsEntry("email", "t3_new@example.com");
     }
 
@@ -105,8 +105,8 @@ class MemberAuthDbTest {
 
     @Test
     void activeMemberMeReturnsGrade() throws Exception {
-        MockHttpSession session = activeLogin("t3_active", 1);
-        mvc.perform(get("/api/auth/me").session(session))
+        Cookie session = activeLogin("t3_active", 1);
+        mvc.perform(get("/api/auth/me").cookie(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("t3_active"))
                 .andExpect(jsonPath("$.grade").value(1));
@@ -114,16 +114,16 @@ class MemberAuthDbTest {
 
     @Test
     void suspendedMemberSessionIsRejectedOnNextRequest() throws Exception {
-        MockHttpSession session = activeLogin("t3_suspend", 1);
+        Cookie session = activeLogin("t3_suspend", 1);
         jdbc.update("UPDATE users SET status = 'SUSPENDED' WHERE username = 't3_suspend'");
-        mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/auth/me").cookie(session)).andExpect(status().isUnauthorized());
     }
 
     @Test
     void demotedOperatorLosesWriteOnNextRequest() throws Exception {
-        MockHttpSession session = activeLogin("t3_operator", 2);
+        Cookie session = activeLogin("t3_operator", 2);
         jdbc.update("UPDATE users SET grade = 1 WHERE username = 't3_operator'");
-        mvc.perform(post("/api/posts").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/posts").cookie(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"slug":"t3-post","title":"제목","summary":"요약","categoryId":"java","tags":[],"bodyMd":"본문"}
                                 """))
