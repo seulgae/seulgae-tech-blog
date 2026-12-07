@@ -154,3 +154,12 @@
 .comment-count { margin-right: auto; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
 .comment-count[data-over="true"] { color: var(--danger); }
 .comment-error { color: var(--danger); font-size: 0.9rem; }
+
+/* AI 검토 프롬프트: 자동 복사가 막혔을 때 직접 복사용 상자 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.review-manual { position: fixed; inset: auto 1rem 1rem auto; z-index: 40; width: min(560px, calc(100vw - 2rem)); padding: 1rem; display: grid; gap: 0.6rem;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-2); box-shadow: var(--shadow-hover); }
+.review-manual p { margin: 0; font-size: 0.86rem; color: var(--ink-2); }
+.review-manual textarea { height: 220px; padding: 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); font-family: var(--font-mono); font-size: 0.78rem; resize: vertical; }
+.review-manual .btn { justify-self: end; }
+@media print { .review-manual { display: none !important; } }
