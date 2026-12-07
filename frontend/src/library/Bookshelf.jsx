@@ -1,7 +1,7 @@
 import { useId } from "react";
 import BookCover from "./BookCover";
 
-/** 제목이 붙은 선반 한 칸. 데스크톱은 가로 스크롤, 모바일은 그리드. */
+/** 제목이 붙은 선반 한 칸. layout 이 scroll 이면 가로 스크롤, grid 면 여러 줄 그리드(모바일 3열). */
 export default function Bookshelf({ title, books, labels = {}, progress, layout = "scroll" }) {
   const id = useId();
   if (!books.length) return null;

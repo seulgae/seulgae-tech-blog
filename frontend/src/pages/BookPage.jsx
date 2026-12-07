@@ -13,13 +13,19 @@ export default function BookPage() {
   const [book, setBook] = useState(null);
   const [labels, setLabels] = useState({});
   const [status, setStatus] = useState("loading");
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     let alive = true;
     setStatus("loading");
+    setError(null);
     postApi.get(slug)
       .then((b) => { if (alive) { setBook(b); setStatus("ok"); } })
-      .catch((e) => alive && setStatus(e.status === 404 ? "missing" : e.message));
+      .catch((e) => {
+        if (!alive) return;
+        setError(e.message);
+        setStatus(e.status === 404 ? "missing" : "error");
+      });
     postApi.categories()
       .then((g) => alive && setLabels(Object.fromEntries((g ?? []).flatMap((x) => x.subs.map((s) => [s.id, s.label])))))
       .catch(() => {});
@@ -31,7 +37,7 @@ export default function BookPage() {
 
   if (status === "missing") return <NotFoundPage />;
   if (status === "loading") return <p className="library-empty">책을 꺼내는 중…</p>;
-  if (status !== "ok") return <p className="library-empty" role="alert">{status}</p>;
+  if (status === "error") return <p className="library-empty" role="alert">{error}</p>;
 
   const reading = progress && progress.ratio > 0 && progress.ratio < 1;
   const readPath = `/posts/${encodeURIComponent(book.slug)}/read`;
