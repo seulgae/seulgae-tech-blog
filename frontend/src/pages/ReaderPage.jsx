@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { postApi } from "../api/client";
+import CommentSection from "../comments/CommentSection";
 import MarkdownView from "../reader/MarkdownView";
 import PagedView from "../reader/PagedView";
 import ScrollView from "../reader/ScrollView";
@@ -85,8 +86,7 @@ export default function ReaderPage() {
       <MarkdownView source={book.bodyMd ?? ""} />
     </>
   );
-  // Task 11 이 이 자리에 댓글(CommentSection)을 넣습니다.
-  const afterContent = <section className="reader-comments" data-slot="comments" aria-label="댓글" />;
+  const afterContent = <CommentSection slug={slug} />;
   const View = mode === "paged" ? PagedView : ScrollView;
 
   return (

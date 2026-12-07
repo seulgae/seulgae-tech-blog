@@ -52,8 +52,29 @@
 .scroll-page { --page-height: 80vh; }
 @media (min-width: 768px) { .scroll-view { padding-top: 104px; } }
 
-/* 댓글 자리(Task 11) */
-.reader-comments:empty { display: none; }
+/* ── 댓글 ── */
+.reader-comments { font-family: var(--font-ui); font-size: 0.9rem; color: var(--ink); border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1rem; }
+.comments-title { font-family: var(--font-serif); font-size: 1.1rem; margin: 0 0 .75rem; }
+.comments-login a { color: var(--accent); }
+.comments-empty { color: var(--ink-2); }
+.comment-list, .comment-replies { list-style: none; margin: 0; padding: 0; }
+.comment { padding: .6rem 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.comment-replies { margin-left: 1rem; padding-left: .75rem; border-left: 2px solid var(--line); }
+.comment-replies .comment:last-child { border-bottom: 0; }
+.comment-head { display: flex; gap: .5rem; align-items: baseline; font-size: .8rem; color: var(--ink-2); }
+.comment-head strong { color: var(--ink); }
+.comment-body { margin: .25rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment[data-deleted] .comment-body { color: var(--ink-2); font-style: italic; }
+.comment-actions { display: flex; gap: .25rem; }
+.comment-form { margin: .5rem 0; break-inside: avoid; }
+.comment-form textarea { width: 100%; box-sizing: border-box; padding: .5rem; font: inherit; color: var(--ink); background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); resize: vertical; }
+.comment-form-row { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: .25rem; }
+.comment-count { margin-right: auto; font-size: .75rem; color: var(--ink-2); }
+.comment-count[data-over="true"] { color: var(--danger); }
+.comment-btn { font: inherit; font-size: .8rem; padding: .25rem .6rem; color: var(--ink-2); background: transparent; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.comment-btn-primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.comment-btn:disabled { opacity: .5; cursor: default; }
+.comment-error { color: var(--danger); margin: .25rem 0; }
 
 /* ── 메뉴 ── */
 .reader-toolbar {
