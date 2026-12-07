@@ -22,10 +22,12 @@ cd backend; .\gradlew.bat test dbTest         # 단위·DB 테스트
 ```powershell
 . .\deploy\dev-env.ps1
 cd backend; .\gradlew.bat bootJar
-java -jar build\libs\techblog.jar --spring.profiles.active=local,create-admin --spring.main.web-application-type=none --admin.username=seulgae
+java -jar build\libs\techblog.jar --spring.profiles.active=local,create-admin --spring.main.web-application-type=none --admin.username=seulgae --admin.email=me@example.com --admin.name=슬개
 ```
 
-글 이전(이미 있는 slug 는 건너뜀, 작성자는 첫 활성 관리자라 관리자 계정을 먼저 만듭니다. md 원본은 `backup/posts-md` 에 백업으로만 두며 DB 가 원본입니다):
+새 관리자는 `--admin.email`, `--admin.name` 이 필요합니다(이미 있는 아이디는 관리자로 승격하고 비밀번호를 갱신).
+
+글 이전(이미 있는 slug 는 건너뜀, 작성자는 첫 활성 관리자라 관리자 계정을 먼저 만듭니다. md 원본은 저장소의 `backup/posts-md` 에 백업으로만 두며 DB 가 원본입니다):
 
 ```powershell
 java -jar build\libs\techblog.jar --spring.profiles.active=local,import --spring.main.web-application-type=none --import.dir=..\backup\posts-md
@@ -86,12 +88,14 @@ java -jar build\libs\techblog.jar --spring.profiles.active=local,import --spring
 
 `develop` 에서 확인 → `develop` → `main` PR 병합 → CI(테스트·이미지 게시) → Deploy 워크플로가 서버에 `deploy <run> <sha>` 요청.
 
+배포 전 확인: 이번 릴리스는 Flyway `V2__members_comments.sql` 이 배포 때 자동 실행되므로, 먼저 테스트 DB 에서 `./gradlew dbTest`(TEST_DB_URL)를 통과시켜 마이그레이션을 검증한 뒤 `main` 에 병합합니다.
+
 첫 배포 뒤 1회(글은 DB 가 원본이며 이미지에 md 를 담지 않으므로 운영의 글 이전은 DB 이전으로 처리합니다):
 
 ```bash
 cd /var/lib/seulgae-techblog
 run() { sudo docker compose --env-file .env --env-file state/current.env -f control/compose.yaml run --rm --no-deps "$@"; }
-run -it api --spring.profiles.active=prod,create-admin --spring.main.web-application-type=none --admin.username=seulgae
+run -it api --spring.profiles.active=prod,create-admin --spring.main.web-application-type=none --admin.username=seulgae --admin.email=me@example.com --admin.name=슬개
 ```
 
 배포 실패 후 `state/recovery-required` 가 남으면 원인을 확인하고 지운 뒤 다시 배포합니다.
