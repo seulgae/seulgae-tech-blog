@@ -5,6 +5,7 @@ import com.seulgae.techblog.global.security.MemberPrincipal;
 import com.seulgae.techblog.member.dto.request.LoginRequestDTO;
 import com.seulgae.techblog.member.dto.request.SignupRequestDTO;
 import com.seulgae.techblog.member.dto.response.MemberResponseDTO;
+import com.seulgae.techblog.member.dto.response.SignupResponseDTO;
 import com.seulgae.techblog.member.repository.MemberGrade;
 import com.seulgae.techblog.member.service.AuthService;
 import com.seulgae.techblog.member.service.MemberService;
@@ -74,9 +75,10 @@ public class AuthController {
      * @return 201 과 아이디·상태
      */
     @PostMapping("/signup")
-    public ResponseEntity<Map<String, String>> signup(@Valid @RequestBody SignupRequestDTO body) {
+    public ResponseEntity<SignupResponseDTO> signup(@Valid @RequestBody SignupRequestDTO body) {
         String username = memberService.signup(body);
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("username", username, "status", "PENDING"));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(SignupResponseDTO.builder().username(username).status("PENDING").build());
     }
 
     /**

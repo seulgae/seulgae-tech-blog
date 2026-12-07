@@ -54,6 +54,16 @@ public class ApiException extends RuntimeException {
     }
 
     /**
+     * 403 응답용 예외를 만든다.
+     *
+     * @param message 응답 메시지
+     * @return 403 예외
+     */
+    public static ApiException forbidden(String message) {
+        return new ApiException(HttpStatus.FORBIDDEN, message);
+    }
+
+    /**
      * 400 응답용 예외를 만든다.
      *
      * @param message 응답 메시지

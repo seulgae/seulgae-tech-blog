@@ -1,6 +1,7 @@
 package com.seulgae.techblog.post.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -94,7 +95,7 @@ class PostControllerTest {
 
     @Test
     void 없는_글은_404() throws Exception {
-        when(postService.get("nope")).thenThrow(ApiException.notFound("없음"));
+        when(postService.get(eq("nope"), any())).thenThrow(ApiException.notFound("없음"));
         mvc.perform(get("/api/posts/nope")).andExpect(status().isNotFound());
     }
 
@@ -123,7 +124,7 @@ class PostControllerTest {
 
     @Test
     void 운영자는_글을_만든다() throws Exception {
-        when(postService.create(any())).thenReturn(detail("new-post"));
+        when(postService.create(any(), any())).thenReturn(detail("new-post"));
         mvc.perform(post("/api/posts").with(member(2L, MemberGrade.OPERATOR)).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(VALID))
                 .andExpect(status().isCreated())
@@ -143,7 +144,7 @@ class PostControllerTest {
 
     @Test
     void 이미_있는_slug는_409() throws Exception {
-        when(postService.create(any())).thenThrow(ApiException.conflict("중복"));
+        when(postService.create(any(), any())).thenThrow(ApiException.conflict("중복"));
         mvc.perform(post("/api/posts").with(member(2L, MemberGrade.OPERATOR)).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(VALID))
                 .andExpect(status().isConflict())

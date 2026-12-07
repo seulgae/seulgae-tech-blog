@@ -86,6 +86,8 @@ class AdminAccountServiceTest {
     void 짧은_비밀번호와_잘못된_계정_이름은_거절한다() {
         assertThatThrownBy(() -> service.createOrResetAdmin("seulgae", "a@b.com", "n", "short"))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.createOrResetAdmin("abc", "a@b.com", "n", "long-enough-password"))
+                .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.createOrResetAdmin("Seul Gae", "a@b.com", "n", "long-enough-password"))
                 .isInstanceOf(IllegalArgumentException.class);
     }

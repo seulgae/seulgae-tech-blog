@@ -18,13 +18,15 @@ import lombok.experimental.Accessors;
  * @param createdAt 작성 시각
  * @param updatedAt 수정 시각
  * @param bodyMd 마크다운 본문
+ * @param authorName 작성자 이름(작성자가 없으면 빈 문자열)
+ * @param canEdit 현재 로그인한 회원이 수정·삭제할 수 있으면 true
  * @param prev 이전(더 오래된) 글 링크, 없으면 null
  * @param next 다음(더 최신) 글 링크, 없으면 null
  * @author seulgae
- * @version 1.0, 패키지 재배치와 Javadoc 형식 통일
+ * @version 1.1, 작성자 이름과 수정 가능 여부 추가
  * @see PostLinkResponseDTO
  */
-public record PostDetailResponseDTO(String slug, String title, String summary, String categoryId, List<String> tags, OffsetDateTime createdAt, OffsetDateTime updatedAt, String bodyMd, PostLinkResponseDTO prev, PostLinkResponseDTO next) {
+public record PostDetailResponseDTO(String slug, String title, String summary, String categoryId, List<String> tags, OffsetDateTime createdAt, OffsetDateTime updatedAt, String bodyMd, String authorName, boolean canEdit, PostLinkResponseDTO prev, PostLinkResponseDTO next) {
 
     /**
      * DTO 생성에 사용할 새 빌더를 반환한다.
@@ -39,7 +41,7 @@ public record PostDetailResponseDTO(String slug, String title, String summary, S
      * 필드 값을 모아 PostDetailResponseDTO를 생성한다.
      *
      * @author seulgae
-     * @version 1.0, 패키지 재배치와 Javadoc 형식 통일
+     * @version 1.1, 작성자 이름과 수정 가능 여부 추가
      * @see PostDetailResponseDTO
      */
     @Setter
@@ -55,6 +57,8 @@ public record PostDetailResponseDTO(String slug, String title, String summary, S
         private OffsetDateTime createdAt;
         private OffsetDateTime updatedAt;
         private String bodyMd;
+        private String authorName;
+        private boolean canEdit;
         private PostLinkResponseDTO prev;
         private PostLinkResponseDTO next;
 
@@ -64,7 +68,7 @@ public record PostDetailResponseDTO(String slug, String title, String summary, S
          * @return 생성된 DTO
          */
         public PostDetailResponseDTO build() {
-            return new PostDetailResponseDTO(slug, title, summary, categoryId, tags, createdAt, updatedAt, bodyMd, prev, next);
+            return new PostDetailResponseDTO(slug, title, summary, categoryId, tags, createdAt, updatedAt, bodyMd, authorName, canEdit, prev, next);
         }
     }
 }

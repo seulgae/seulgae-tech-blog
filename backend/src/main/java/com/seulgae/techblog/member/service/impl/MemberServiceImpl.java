@@ -76,8 +76,8 @@ public class MemberServiceImpl implements MemberService {
     @Override
     @Transactional
     public boolean createOrResetAdmin(String username, String email, String name, String rawPassword) {
-        if (username == null || !username.matches("^[a-z0-9_]{3,50}$")) {
-            throw new IllegalArgumentException("계정 이름은 영소문자·숫자·밑줄 3~50자여야 합니다.");
+        if (username == null || !username.matches("^[a-z0-9_]{4,50}$")) {
+            throw new IllegalArgumentException("계정 이름은 영소문자·숫자·밑줄 4~50자여야 합니다.");
         }
         if (rawPassword == null || rawPassword.length() < MIN_ADMIN_PASSWORD_LENGTH) {
             throw new IllegalArgumentException("비밀번호는 " + MIN_ADMIN_PASSWORD_LENGTH + "자 이상이어야 합니다.");

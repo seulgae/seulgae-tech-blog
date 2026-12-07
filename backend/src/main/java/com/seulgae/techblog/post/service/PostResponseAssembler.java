@@ -57,9 +57,12 @@ public final class PostResponseAssembler {
      * @param post 글 엔티티
      * @param prev 이전 글 링크(없으면 null)
      * @param next 다음 글 링크(없으면 null)
+     * @param authorName 작성자 이름(없으면 빈 문자열)
+     * @param canEdit 현재 회원이 수정할 수 있으면 true
      * @return 상세 DTO
      */
-    public static PostDetailResponseDTO toDetail(Post post, PostLinkResponseDTO prev, PostLinkResponseDTO next) {
+    public static PostDetailResponseDTO toDetail(Post post, PostLinkResponseDTO prev, PostLinkResponseDTO next,
+                                                 String authorName, boolean canEdit) {
         return PostDetailResponseDTO.builder()
                 .slug(post.getSlug())
                 .title(post.getTitle())
@@ -69,6 +72,8 @@ public final class PostResponseAssembler {
                 .createdAt(post.getCreatedAt())
                 .updatedAt(post.getUpdatedAt())
                 .bodyMd(post.getBodyMd())
+                .authorName(authorName)
+                .canEdit(canEdit)
                 .prev(prev)
                 .next(next)
                 .build();

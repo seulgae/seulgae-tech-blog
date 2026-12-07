@@ -50,6 +50,9 @@ public class Post {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
+    @Column(name = "author_id", updatable = false)
+    private Long authorId;
+
     @Column(name = "deleted_at")
     private OffsetDateTime deletedAt;
 
@@ -70,6 +73,24 @@ public class Post {
      */
     public Post(String slug, String title, String summary, String bodyMd, String categoryId,
                 String[] tags, OffsetDateTime createdAt) {
+        this(slug, title, summary, bodyMd, categoryId, tags, createdAt, null);
+    }
+
+    /**
+     * 작성자가 있는 새 글을 만든다. 수정 시각은 작성 시각과 같게 시작한다.
+     *
+     * @param slug 글 주소
+     * @param title 제목
+     * @param summary 요약
+     * @param bodyMd 마크다운 본문
+     * @param categoryId 카테고리 식별자
+     * @param tags 태그 목록
+     * @param createdAt 작성 시각
+     * @param authorId 작성자 회원 식별자(없으면 null)
+     */
+    public Post(String slug, String title, String summary, String bodyMd, String categoryId,
+                String[] tags, OffsetDateTime createdAt, Long authorId) {
+        this.authorId = authorId;
         this.slug = slug;
         this.title = title;
         this.summary = summary;
@@ -134,6 +155,9 @@ public class Post {
 
     /** @return 수정 시각 */
     public OffsetDateTime getUpdatedAt() { return updatedAt; }
+
+    /** @return 작성자 회원 식별자(없으면 null) */
+    public Long getAuthorId() { return authorId; }
 
     /** @return 삭제 시각(삭제되지 않았으면 null) */
     public OffsetDateTime getDeletedAt() { return deletedAt; }
