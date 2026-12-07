@@ -9,18 +9,23 @@ const scrollRatio = () => {
 
 /** 스크롤 보기. 한 줄 단으로 길게 읽고, 위치를 ratio 로 알립니다. 본문 가운데 탭은 메뉴를 토글합니다. */
 export default function ScrollView({ children, afterContent, initialRatio = 0, jump, onPosition, onToggleChrome }) {
-  const ref = useRef(null);
+  const restoring = useRef(false);
 
   useLayoutEffect(() => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (initialRatio > 0 && max > 0) window.scrollTo(0, initialRatio * max);
+    if (initialRatio > 0 && max > 0) { restoring.current = true; window.scrollTo(0, initialRatio * max); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let frame = 0;
     const onScroll = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => onPosition?.({ ratio: scrollRatio(), user: true }));
+      frame = requestAnimationFrame(() => {
+        // 위치 복원으로 생긴 스크롤은 사용자의 이동이 아닙니다.
+        const user = !restoring.current;
+        restoring.current = false;
+        onPosition?.({ ratio: scrollRatio(), user });
+      });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", onScroll); };
@@ -38,7 +43,7 @@ export default function ScrollView({ children, afterContent, initialRatio = 0, j
 
   return (
     <div className="scroll-view" onClick={onClick}>
-      <div className="scroll-page reader-content" ref={ref}>{children}</div>
+      <div className="scroll-page reader-content">{children}</div>
       <div className="scroll-end">{afterContent}</div>
     </div>
   );

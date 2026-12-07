@@ -58,13 +58,15 @@ export default function PagedView({ children, afterContent, initialRatio = 0, la
   }, [count]);
 
   useEffect(() => {
+    if (!box.w) return;
     onPosition?.({ page, count, ratio: ratioForPage(page, count), user: userMove.current });
     userMove.current = false;
-  }, [page, count]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page, count, box.w]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.target.closest?.("button, a, summary") && [" ", "Home", "End"].includes(e.key)) return;
       if (["ArrowRight", "PageDown"].includes(e.key) || (e.key === " " && !e.shiftKey)) { e.preventDefault(); go(page + 1); }
       else if (["ArrowLeft", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey)) { e.preventDefault(); go(page - 1); }
       else if (e.key === "Home") go(1);
@@ -84,11 +86,14 @@ export default function PagedView({ children, afterContent, initialRatio = 0, la
     go(Math.floor(left / box.w) + 1);
   }, [jump]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onPointerDown = (e) => { pointer.current = { x: e.clientX, y: e.clientY }; };
+  const onPointerDown = (e) => {
+    // 마우스 끌기, 코드·표·댓글 안에서 시작한 끌기는 넘김이 아닙니다.
+    pointer.current = e.pointerType === "mouse" || e.target.closest?.(INTERACTIVE) ? null : { x: e.clientX, y: e.clientY };
+  };
   const onPointerUp = (e) => {
     const start = pointer.current;
     pointer.current = null;
-    if (!start) return;
+    if (!start || window.getSelection?.()?.toString()) return;
     const dx = e.clientX - start.x;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - start.y)) go(page + (dx < 0 ? 1 : -1));
   };

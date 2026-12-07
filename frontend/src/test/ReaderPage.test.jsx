@@ -9,6 +9,13 @@ import { resolve } from "node:path";
 
 const readerCss = readFileSync(resolve(process.cwd(), "src/styles/reader.css"), "utf8");
 
+// jsdom 에는 PointerEvent 가 없어 좌표·pointerType 이 빠지므로 MouseEvent 로 흉내 냅니다.
+if (typeof window.PointerEvent === "undefined") {
+  window.PointerEvent = class extends MouseEvent {
+    constructor(type, init = {}) { super(type, init); this.pointerType = init.pointerType ?? ""; }
+  };
+}
+
 const code = "```js\nconsole.log(1);\n```\n";
 const detail = (bodyMd, extra = {}) => ({
   ...summary("a"), bodyMd, prev: null, next: null, authorName: "슬개", canEdit: false, ...extra,
@@ -65,6 +72,47 @@ describe("ReaderPage", () => {
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(screen.getByText("2 / 4")).toBeInTheDocument();
     expect(screen.getByTestId("paged-columns").style.transform).toBe("translateX(-1000px)");
+  });
+
+  it("opening does not save progress", async () => {
+    stubLayout();
+    saveSettings({ mode: "paged" });
+    setup("본문");
+    renderAt("/posts/a/read");
+    expect(await screen.findByText("1 / 4")).toBeInTheDocument();
+    expect(loadProgress("a")).toBeNull();
+  });
+
+  it("mode switch does not save ratio 1", async () => {
+    stubLayout();
+    saveSettings({ mode: "paged" });
+    setup("본문");
+    renderAt("/posts/a/read");
+    await screen.findByText("1 / 4");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.click(screen.getByRole("button", { name: "스크롤로 보기" }));
+    fireEvent.click(screen.getByRole("button", { name: "페이지 넘김으로 보기" }));
+    expect(loadProgress("a").ratio).toBe(0.5);
+  });
+
+  it("swipe turns page only for touch outside code", async () => {
+    stubLayout();
+    saveSettings({ mode: "paged" });
+    setup(`본문
+${code}`);
+    const { container } = renderAt("/posts/a/read");
+    await screen.findByText("1 / 4");
+    const viewport = container.querySelector(".paged-viewport");
+    const pre = container.querySelector("pre");
+    const swipe = (target, pointerType) => {
+      fireEvent.pointerDown(target, { clientX: 600, clientY: 300, pointerType });
+      fireEvent.pointerUp(target, { clientX: 300, clientY: 300, pointerType });
+    };
+    swipe(pre, "touch");
+    swipe(viewport, "mouse");
+    expect(screen.getByText("1 / 4")).toBeInTheDocument();
+    swipe(viewport, "touch");
+    expect(screen.getByText("2 / 4")).toBeInTheDocument();
   });
 
   it("theme switch sets data-reader-theme", async () => {

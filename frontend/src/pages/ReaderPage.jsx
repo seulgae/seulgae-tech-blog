@@ -26,7 +26,7 @@ export default function ReaderPage() {
   const [position, setPosition] = useState({ ratio: 0 });
   const [jump, setJump] = useState(null);
   const startRatio = useRef(loadProgress(slug)?.ratio ?? 0);
-  const firstMove = useRef(true);
+  const mobile = useRef(isMobile()).current;
 
   useEffect(() => {
     let alive = true;
@@ -38,7 +38,7 @@ export default function ReaderPage() {
   }, [slug]);
 
   const headings = useMemo(() => (book ? extractHeadings(book.bodyMd ?? "") : []), [book]);
-  const mode = settings.mode ?? (book ? defaultMode({ isMobile: isMobile(), codeBlockCount: countCodeBlocks(book.bodyMd) }) : "scroll");
+  const mode = settings.mode ?? (book ? defaultMode({ isMobile: mobile, codeBlockCount: countCodeBlocks(book.bodyMd) }) : "scroll");
 
   // 책 소개 목차에서 #제목 으로 들어오면 그 위치로.
   useEffect(() => {
@@ -53,10 +53,12 @@ export default function ReaderPage() {
 
   const onPosition = useCallback((p) => {
     setPosition(p);
-    if (firstMove.current) { firstMove.current = false; return; }
+    if (!p.user) return;
+    // 사용자가 넘기거나 스크롤했을 때만 저장합니다(책을 열기만 해서는 '이어 읽기' 에 오르지 않게).
     saveProgress(slug, p.ratio);
     startRatio.current = p.ratio;
-    if (p.user) { setChrome(false); setPanel(null); }
+    setChrome(false);
+    setPanel(null);
   }, [slug]);
 
   const toggleChrome = useCallback(() => {
