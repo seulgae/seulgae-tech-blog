@@ -1,4 +1,4 @@
-package com.seulgae.techblog.auth;
+package com.seulgae.techblog.member.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -8,6 +8,13 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 
+/**
+ * 로그인 실패 횟수 제한의 잠금·해제 규칙을 확인하는 테스트이다.
+ *
+ * @author seulgae
+ * @version 1.0, member 패키지로 이동
+ * @see LoginAttemptLimiter
+ */
 class LoginAttemptLimiterTest {
 
     private static class MutableClock extends Clock {

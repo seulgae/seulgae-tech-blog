@@ -1,4 +1,4 @@
-package com.seulgae.techblog.auth;
+package com.seulgae.techblog.member.service;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -9,9 +9,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
 /**
- * 같은 계정 이름으로 5번 연속 실패하면 15분 동안 로그인을 막습니다. (서버 메모리 기준)
+ * 같은 계정 이름으로 5번 연속 실패하면 15분 동안 로그인을 막는다(서버 메모리 기준).
+ *
  * @author seulgae
- * @version 1.0, 로그인 실패 횟수 제한
+ * @version 1.0, member 패키지로 이동
+ * @see AuthService
  */
 @Component
 public class LoginAttemptLimiter {
@@ -24,15 +26,31 @@ public class LoginAttemptLimiter {
     private final Map<String, State> states = new ConcurrentHashMap<>();
     private final Clock clock;
 
+    /**
+     * 시계를 받아 제한기를 만든다.
+     *
+     * @param clock 시계
+     */
     public LoginAttemptLimiter(Clock clock) {
         this.clock = clock;
     }
 
+    /**
+     * 계정 이름이 지금 잠겨 있는지 확인한다.
+     *
+     * @param username 계정 이름(대소문자 무시)
+     * @return 잠겨 있으면 true
+     */
     public boolean isLocked(String username) {
         State state = states.get(key(username));
         return state != null && state.lockedUntil() != null && clock.instant().isBefore(state.lockedUntil());
     }
 
+    /**
+     * 실패 한 번을 기록하고 5번째면 15분 잠근다.
+     *
+     * @param username 계정 이름(대소문자 무시)
+     */
     public void recordFailure(String username) {
         states.compute(key(username), (k, old) -> {
             int failures = (old == null || isExpiredLock(old)) ? 1 : old.failures() + 1;
@@ -41,6 +59,11 @@ public class LoginAttemptLimiter {
         });
     }
 
+    /**
+     * 실패 기록을 지운다.
+     *
+     * @param username 계정 이름(대소문자 무시)
+     */
     public void reset(String username) {
         states.remove(key(username));
     }
