@@ -58,3 +58,52 @@ export function postsPath({ category, tag, q, page = 0, size = 20 } = {}) {
   params.set("size", String(size));
   return `/api/posts?${params}`;
 }
+
+const enc = encodeURIComponent;
+
+/** 쿼리 문자열. 비어 있는 값은 뺍니다. */
+function qs(params) {
+  const p = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") p.set(k, String(v));
+  });
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}
+
+/** 엔드포인트별 호출 함수 모음. */
+export const authApi = {
+  me: () => api.get("/api/auth/me"),
+  login: (username, password) => api.post("/api/auth/login", { username, password }),
+  logout: () => api.post("/api/auth/logout"),
+  signup: (body) => api.post("/api/auth/signup", body),
+};
+
+export const postApi = {
+  list: (opts) => api.get(postsPath(opts)),
+  get: (slug) => api.get(`/api/posts/${enc(slug)}`),
+  create: (body) => api.post("/api/posts", body),
+  update: (slug, body) => api.put(`/api/posts/${enc(slug)}`, body),
+  remove: (slug) => api.delete(`/api/posts/${enc(slug)}`),
+  categories: () => api.get("/api/categories"),
+};
+
+export const commentApi = {
+  list: (slug) => api.get(`/api/posts/${enc(slug)}/comments`),
+  create: (slug, { body, parentId }) => api.post(`/api/posts/${enc(slug)}/comments`, { body, parentId }),
+  update: (slug, id, { body, parentId }) => api.put(`/api/posts/${enc(slug)}/comments/${id}`, { body, parentId }),
+  remove: (slug, id) => api.delete(`/api/posts/${enc(slug)}/comments/${id}`),
+};
+
+export const adminApi = {
+  dashboard: () => api.get("/api/admin/dashboard"),
+  members: (status) => api.get(`/api/admin/members${qs({ status })}`),
+  setMemberStatus: (id, status) => api.put(`/api/admin/members/${id}/status`, { status }),
+  setMemberGrade: (id, grade) => api.put(`/api/admin/members/${id}/grade`, { grade }),
+  posts: ({ includeDeleted, page = 0, size = 20 } = {}) =>
+    api.get(`/api/admin/posts${qs({ includeDeleted, page, size })}`),
+  restorePost: (slug) => api.post(`/api/admin/posts/${enc(slug)}/restore`),
+  removePost: (slug) => api.delete(`/api/admin/posts/${enc(slug)}`),
+  comments: ({ page = 0, size = 20 } = {}) => api.get(`/api/admin/comments${qs({ page, size })}`),
+  removeComment: (id) => api.delete(`/api/admin/comments/${id}`),
+};

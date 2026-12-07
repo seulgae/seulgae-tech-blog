@@ -1,28 +1,32 @@
-import { Route, Routes, useLocation } from "react-router-dom";
-import Header from "./components/Header";
-import HomePage from "./pages/HomePage";
-import PostPage from "./pages/PostPage";
-import WritePage from "./pages/WritePage";
-import LoginPage from "./pages/LoginPage";
+import { Route, Routes } from "react-router-dom";
+import RequireGrade from "./auth/RequireGrade";
+import ReaderShell from "./layout/ReaderShell";
+import AdminShell from "./layout/AdminShell";
+import PlaceholderPage from "./pages/PlaceholderPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
-/** 화면 경로. 글쓰기 화면은 상단 바 없이 전체 화면을 씁니다. */
+const page = (title) => <PlaceholderPage title={title} />;
+
+/** 화면 경로. /write/** 는 등급 2 이상, /admin/** 은 등급 3 만 들어옵니다. */
 export default function App() {
-  const { pathname } = useLocation();
-  const writing = pathname.startsWith("/write");
   return (
-    <>
-      {!writing && <Header />}
-      <main className={writing ? "main-write" : "main"}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/posts/:slug" element={<PostPage />} />
-          <Route path="/write" element={<WritePage />} />
-          <Route path="/write/:slug" element={<WritePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-    </>
+    <Routes>
+      <Route element={<ReaderShell />}>
+        <Route path="/" element={page("서재")} />
+        <Route path="/posts/:slug" element={page("책 소개")} />
+        <Route path="/posts/:slug/read" element={page("뷰어")} />
+        <Route path="/write" element={<RequireGrade min={2}>{page("글쓰기")}</RequireGrade>} />
+        <Route path="/write/:slug" element={<RequireGrade min={2}>{page("글 수정")}</RequireGrade>} />
+        <Route path="/login" element={page("로그인")} />
+        <Route path="/signup" element={page("가입")} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route path="/admin" element={<RequireGrade min={3}><AdminShell /></RequireGrade>}>
+        <Route index element={page("대시보드")} />
+        <Route path="members" element={page("회원 관리")} />
+        <Route path="posts" element={page("글 관리")} />
+        <Route path="comments" element={page("댓글 관리")} />
+      </Route>
+    </Routes>
   );
 }

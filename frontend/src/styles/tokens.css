@@ -1,0 +1,43 @@
+/* 디자인 토큰. 종이 책 느낌의 독서 화면 + 깔끔한 관리자 화면. */
+:root {
+  --paper: #fbf8f1;
+  --paper-2: #f3eee2;
+  --ink: #2b2620;
+  --ink-2: #6b6256;
+  --line: #e4ddcc;
+  --accent: #8a3b2a;
+  --accent-ink: #ffffff;
+  --code-bg: #f1ece0;
+  --danger: #b3261e;
+  --ok: #2e7d4f;
+
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", "Batang", serif;
+  --font-ui: "Pretendard", -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --radius: 6px;
+  --shadow: 0 1px 2px rgba(43, 38, 32, 0.08), 0 4px 14px rgba(43, 38, 32, 0.06);
+  --header-h: 56px;
+}
+
+/* 독서 테마: 뷰어와 책 화면에서 data-reader-theme 로 바꾼다. */
+[data-reader-theme="white"] {
+  --paper: #ffffff; --paper-2: #f5f5f5; --ink: #1a1a1a; --ink-2: #666666;
+  --line: #e5e5e5; --accent: #1f5fbf; --code-bg: #f3f3f3;
+}
+[data-reader-theme="sepia"] {
+  --paper: #f4ecd8; --paper-2: #eadfc3; --ink: #433422; --ink-2: #7a6a52;
+  --line: #d9ccaa; --accent: #8a3b2a; --code-bg: #eadfc3;
+}
+[data-reader-theme="dark"] {
+  --paper: #1c1b19; --paper-2: #262522; --ink: #dcd6c8; --ink-2: #9a9384;
+  --line: #3a3833; --accent: #e0a17c; --accent-ink: #1c1b19; --code-bg: #2a2926;
+}
+
+/* 관리자 화면은 종이 색 대신 차분한 회색 대시보드. */
+.admin-shell {
+  --paper: #f6f7f9; --paper-2: #ffffff; --ink: #1f2430; --ink-2: #667085;
+  --line: #e1e4ea; --accent: #2b59c3; --accent-ink: #fff;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-ui);
+}
