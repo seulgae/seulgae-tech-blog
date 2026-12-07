@@ -10,7 +10,7 @@ body {
   font-family: var(--font-ui);
   font-size: 16px;
   line-height: 1.7;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   word-break: keep-all;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -20,35 +20,33 @@ button, input, textarea, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 버튼 */
+.mono { font-family: var(--font-mono); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-  height: 40px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid transparent;
-  font-weight: 600; font-size: 0.95rem; text-decoration: none; cursor: pointer;
+  height: 38px; padding: 0 1rem; border-radius: var(--radius-sm); border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font-weight: 600; font-size: 0.9rem; text-decoration: none; cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.btn-sm { height: 34px; padding: 0 0.9rem; font-size: 0.875rem; }
-.btn-primary { background: var(--accent); color: var(--accent-ink); }
-.btn-primary:hover { background: var(--accent-strong); }
-.btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
-.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-sm { height: 32px; padding: 0 0.8rem; font-size: 0.84rem; }
+.btn:hover { border-color: var(--ink); }
+.btn-primary, .btn-solid { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn-primary:hover, .btn-solid:hover { opacity: 0.85; }
+.btn-ghost { background: transparent; }
 .btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-.btn:disabled { opacity: 0.55; cursor: default; }
+.btn:disabled { opacity: 0.45; cursor: default; }
 .pill-button {
-  display: inline-flex; align-items: center; height: 34px; padding: 0 1rem;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--paper-2);
+  display: inline-flex; align-items: center; height: 32px; padding: 0 0.9rem;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent;
   font-weight: 600; cursor: pointer; text-decoration: none;
 }
-.pill-button:hover { border-color: var(--accent); color: var(--accent); }
-.pill-button:disabled { opacity: 0.5; cursor: default; }
-.icon-button {
-  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line);
-  background: var(--paper-2); cursor: pointer; font-size: 1rem; line-height: 1;
-}
-.icon-button:hover { border-color: var(--accent); color: var(--accent); }
+.pill-button:hover { border-color: var(--ink); }
+.pill-button:disabled { opacity: 0.45; cursor: default; }
+.text-btn, .link-btn { border: 0; background: none; padding: 0.25rem 0.4rem; color: var(--ink-2); cursor: pointer; font-family: var(--font-mono); font-size: 0.82rem; }
+.text-btn:hover, .link-btn:hover { color: var(--ink); }
 
 .state-box { text-align: center; padding: 5rem 0; color: var(--ink-2); }
 .not-found { text-align: center; padding: 6rem 0; }
-.not-found h1 { font-size: 5rem; margin: 0; color: var(--accent); }
+.not-found h1 { font-size: 5rem; margin: 0; font-family: var(--font-mono); color: var(--ink-2); }
 
 /* 관리자 틀 */
 .shell-header {
@@ -56,54 +54,53 @@ button, input, textarea, select { font: inherit; color: inherit; }
   display: flex; align-items: center; gap: 1.25rem; padding: 0 1.5rem;
   background: var(--paper-2); border-bottom: 1px solid var(--line);
 }
-.shell-header .brand { font-weight: 800; font-size: 1.1rem; text-decoration: none; color: var(--accent); }
+.shell-header .brand { font-family: var(--font-mono); font-weight: 700; font-size: 1.1rem; text-decoration: none; color: var(--ink); }
 .shell-user { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
 .shell-user a { color: var(--ink-2); text-decoration: none; }
-.shell-user a:hover { color: var(--accent); }
+.shell-user a:hover { color: var(--ink); }
 .admin-shell { min-height: 100vh; }
 .admin-body { display: flex; }
 .admin-side { width: 210px; padding: 1.5rem 1rem; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.25rem; background: var(--paper-2); min-height: calc(100vh - var(--header-h)); }
 .admin-side a { padding: 0.55rem 0.85rem; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink-2); font-weight: 500; }
-.admin-side a:hover { background: var(--accent-soft); color: var(--accent); }
-.admin-side a.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.admin-side a:hover { background: var(--accent-soft); color: var(--ink); }
+.admin-side a.active { background: var(--accent-soft); color: var(--ink); font-weight: 700; box-shadow: inset 2px 0 0 var(--ink); }
 .admin-content { flex: 1; min-width: 0; padding: 2rem; }
 
 /* 본문(markdown) */
 .markdown-body { font-size: 1.0625rem; line-height: 1.85; overflow-wrap: anywhere; color: var(--ink); }
 .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 { line-height: 1.4; margin: 2.4em 0 0.8em; letter-spacing: -0.02em; font-weight: 700; }
-.markdown-body h2 { font-size: 1.6rem; padding-bottom: 0.35em; border-bottom: 1px solid var(--line); }
+.markdown-body h2 { font-size: 1.55rem; padding-bottom: 0.4em; border-bottom: 1px solid var(--line); }
 .markdown-body h3 { font-size: 1.3rem; }
 .markdown-body p { margin: 1.1em 0; }
-.markdown-body a { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
-.markdown-body a:hover { text-decoration-color: var(--accent); }
+.markdown-body a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.markdown-body a:hover { text-decoration-color: var(--ink); }
 .markdown-body ul, .markdown-body ol { padding-left: 1.4em; }
 .markdown-body li + li { margin-top: 0.3em; }
-.markdown-body blockquote { margin: 1.5em 0; padding: 0.75em 1.1em; border-left: 4px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--accent-soft); color: var(--ink); }
+.markdown-body blockquote { margin: 1.5em 0; padding: 0.75em 1.1em; border-left: 3px solid var(--rule); background: var(--accent-soft); color: var(--ink); }
 .markdown-body blockquote p { margin: 0.25em 0; }
-.markdown-body code { font-family: var(--font-mono); font-size: 0.86em; padding: 0.15em 0.4em; border-radius: 5px; background: var(--code-bg); color: var(--accent-strong); }
-[data-theme="dark"] .markdown-body code { color: #bfdbfe; }
-.markdown-body pre { padding: 1.1rem 1.25rem; border-radius: var(--radius); background: var(--code-block-bg); color: var(--code-block-ink); overflow-x: auto; line-height: 1.6; font-size: 0.92rem; }
-.markdown-body pre code { padding: 0; background: transparent; color: inherit; font-size: inherit; }
+.markdown-body code { font-family: var(--font-mono); font-size: 0.86em; padding: 0.15em 0.4em; border-radius: 5px; background: var(--code-bg); color: var(--ink); border: 1px solid var(--line-soft); }
+.markdown-body pre { padding: 1.1rem 1.25rem; border-radius: var(--radius); border: 1px solid var(--line); background: var(--code-block-bg); color: var(--code-block-ink); overflow-x: auto; line-height: 1.6; font-size: 0.92rem; }
+.markdown-body pre code { padding: 0; border: 0; background: transparent; color: inherit; font-size: inherit; }
 .markdown-body table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; font-size: 0.95rem; }
 .markdown-body th, .markdown-body td { border: 1px solid var(--line); padding: 0.55rem 0.8rem; text-align: left; }
-.markdown-body th { background: var(--accent-soft); font-weight: 700; }
+.markdown-body th { background: var(--surface-soft); font-weight: 700; }
 .markdown-body img { max-width: 100%; border-radius: var(--radius-sm); }
 .markdown-body hr { border: 0; height: 1px; background: var(--line); margin: 2.5rem 0; }
 .markdown-body details { margin: 1.25em 0; padding: 0.75em 1em; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper-2); }
 .markdown-body summary { cursor: pointer; font-weight: 600; }
 
-/* 코드 하이라이트 (어두운 코드 박스 기준) */
-.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #f472b6; }
-.hljs-string, .hljs-attr, .hljs-template-variable { color: #86efac; }
-.hljs-title, .hljs-section { color: #93c5fd; }
-.hljs-comment, .hljs-quote { color: #64748b; font-style: italic; }
-.hljs-number, .hljs-built_in, .hljs-type, .hljs-variable { color: #fcd34d; }
+/* 코드 하이라이트: 흑백 톤에 맞춘 차분한 색 */
+.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #c792ea; }
+.hljs-string, .hljs-attr, .hljs-template-variable { color: #c3e88d; }
+.hljs-title, .hljs-section { color: #82aaff; }
+.hljs-comment, .hljs-quote { color: #6a6a6a; font-style: italic; }
+.hljs-number, .hljs-built_in, .hljs-type, .hljs-variable { color: #f78c6c; }
 
 /* 콜아웃: > [!NOTE|TIP|WARNING] */
-.markdown-body .callout { margin: 1.5em 0; padding: 0.85em 1.1em; border-left: 4px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--accent-soft); }
+.markdown-body .callout { margin: 1.5em 0; padding: 0.85em 1.1em; border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: var(--radius-sm); background: var(--accent-soft); }
 .markdown-body .callout > :last-child { margin-bottom: 0; }
-.markdown-body .callout-title { margin: 0 0 0.25em; font-weight: 700; font-size: 0.9em; color: var(--accent); }
-.markdown-body .callout-tip { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 9%, transparent); }
+.markdown-body .callout-title { margin: 0 0 0.25em; font-family: var(--font-mono); font-weight: 700; font-size: 0.82em; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
+.markdown-body .callout-tip { border-left-color: var(--ok); }
 .markdown-body .callout-tip .callout-title { color: var(--ok); }
-.markdown-body .callout-warning { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.markdown-body .callout-warning { border-left-color: var(--danger); }
 .markdown-body .callout-warning .callout-title { color: var(--danger); }

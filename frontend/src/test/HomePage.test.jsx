@@ -1,37 +1,52 @@
 import { describe, expect, it } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { renderAt } from "./render";
 import { categories, mockApi, summary } from "./server";
+import { pageNumbers } from "../components/Pagination";
 
 const anonymous = { "GET /api/auth/me": () => ({ status: 401, body: { message: "no" } }), "GET /api/categories": categories };
+const many = (from, n) => Array.from({ length: n }, (_, i) => summary(`p${from + i}`));
 
 describe("HomePage", () => {
-  it("shows post cards linking to the post and a more button", async () => {
+  it("lists posts as rows and pages by 10 with page numbers", async () => {
     const calls = mockApi({
       ...anonymous,
-      "GET /api/posts?page=0&size=12": { items: [summary("a"), summary("b")], page: 0, size: 12, total: 3 },
-      "GET /api/posts?page=1&size=12": { items: [summary("c")], page: 1, size: 12, total: 3 },
+      "GET /api/posts?page=0&size=10": { items: many(0, 10), page: 0, size: 10, total: 23 },
+      "GET /api/posts?page=1&size=10": { items: many(10, 10), page: 1, size: 10, total: 23 },
     });
     renderAt("/");
-    const link = await screen.findByRole("link", { name: /제목 a/ });
-    expect(link).toHaveAttribute("href", "/posts/a");
-    expect(document.title).toBe("seulgae.log");
-    fireEvent.click(screen.getByRole("button", { name: "더 보기" }));
-    expect(await screen.findByRole("link", { name: /제목 c/ })).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole("button", { name: "더 보기" })).toBeNull());
-    expect(calls.some((c) => c.path === "/api/posts?page=1&size=12")).toBe(true);
+    const link = await screen.findByRole("link", { name: /제목 p0/ });
+    expect(link).toHaveAttribute("href", "/posts/p0");
+    expect(screen.getByText("23")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "1 페이지" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "3 페이지" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "2 페이지" }));
+    expect(await screen.findByRole("link", { name: /제목 p10/ })).toBeInTheDocument();
+    expect(calls.some((c) => c.path === "/api/posts?page=1&size=10")).toBe(true);
   });
 
-  it("filters by category chip", async () => {
+  it("hides pagination when 10 or fewer posts", async () => {
+    mockApi({ ...anonymous, "GET /api/posts?page=0&size=10": { items: many(0, 10), page: 0, size: 10, total: 10 } });
+    renderAt("/");
+    await screen.findByRole("link", { name: /제목 p0/ });
+    expect(screen.queryByRole("navigation", { name: "페이지" })).toBeNull();
+  });
+
+  it("filters by category", async () => {
     const calls = mockApi({
       ...anonymous,
-      "GET /api/posts?page=0&size=12": { items: [summary("a")], page: 0, size: 12, total: 1 },
-      "GET /api/posts?category=java&page=0&size=12": { items: [summary("j")], page: 0, size: 12, total: 1 },
+      "GET /api/posts?page=0&size=10": { items: [summary("a")], page: 0, size: 10, total: 1 },
+      "GET /api/posts?category=java&page=0&size=10": { items: [summary("j")], page: 0, size: 10, total: 1 },
     });
     renderAt("/");
     await screen.findByRole("link", { name: /제목 a/ });
     fireEvent.click(screen.getByRole("button", { name: /Java/ }));
     expect(await screen.findByRole("link", { name: /제목 j/ })).toBeInTheDocument();
     expect(calls.some((c) => c.path.startsWith("/api/posts?category=java"))).toBe(true);
+  });
+
+  it("pageNumbers keeps first, last and neighbours", () => {
+    expect(pageNumbers(0, 3)).toEqual([0, 1, 2]);
+    expect(pageNumbers(5, 12)).toEqual([0, null, 3, 4, 5, 6, 7, null, 11]);
   });
 });

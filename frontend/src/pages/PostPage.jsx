@@ -5,7 +5,7 @@ import CommentSection from "../comments/CommentSection";
 import MarkdownView from "../components/MarkdownView";
 import Toc from "../components/Toc";
 import { extractHeadings } from "../components/headings";
-import { formatDate } from "../components/format";
+import { formatDotDate } from "../components/format";
 import usePageTitle from "../components/usePageTitle";
 import NotFoundPage from "./NotFoundPage";
 import "../styles/print.css";
@@ -83,7 +83,7 @@ export default function PostPage() {
             <h1>{post.title}</h1>
             <div className="post-meta">
               {post.authorName && <span>{post.authorName}</span>}
-              <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
+              <time dateTime={post.createdAt}>{formatDotDate(post.createdAt)}</time>
               <span className="post-tools">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.print()}>인쇄</button>
                 {post.canEdit && <Link className="btn btn-ghost btn-sm" to={`/write/${encodeURIComponent(post.slug)}`}>수정</Link>}
@@ -92,7 +92,7 @@ export default function PostPage() {
             </div>
             {post.tags?.length > 0 && (
               <ul className="tag-list" aria-label="태그">
-                {post.tags.map((t) => <li key={t}><Link className="tag" to={`/?tag=${encodeURIComponent(t)}`}>#{t}</Link></li>)}
+                {post.tags.map((t) => <li key={t}><Link className="tag-link" to={`/?tag=${encodeURIComponent(t)}`}>#{t}</Link></li>)}
               </ul>
             )}
           </header>
@@ -109,12 +109,12 @@ export default function PostPage() {
           <nav className="post-nav" aria-label="이전·다음 글">
             {post.prev ? (
               <Link to={`/posts/${encodeURIComponent(post.prev.slug)}`} className="post-nav-item prev">
-                <span>← 이전 글</span><strong>{post.prev.title}</strong>
+                <span>Prev</span><strong>{post.prev.title}</strong>
               </Link>
             ) : <span />}
             {post.next ? (
               <Link to={`/posts/${encodeURIComponent(post.next.slug)}`} className="post-nav-item next">
-                <span>다음 글 →</span><strong>{post.next.title}</strong>
+                <span>Next</span><strong>{post.next.title}</strong>
               </Link>
             ) : <span />}
           </nav>

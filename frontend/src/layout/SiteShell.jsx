@@ -21,17 +21,16 @@ export default function SiteShell() {
       <header className="site-header" data-scrolled={scrolled || undefined}>
         <div className="site-header-inner">
           <Link to="/" className="brand" aria-label="seulgae.log 홈">
-            <img src="/favicon.svg" alt="" width="28" height="28" />
-            <span>seulgae<b>.log</b></span>
+            <span className="brand-sig" aria-hidden="true">seulgae<span className="brand-br">(</span><i>log</i><span className="brand-br">);</span></span>
           </Link>
           <nav className="site-nav" aria-label="주 메뉴">
             {me && me.grade >= 2 && <Link to="/write">글쓰기</Link>}
             {me && me.grade >= 3 && <Link to="/admin">관리자</Link>}
           </nav>
           <div className="site-actions">
-            <button type="button" className="icon-button" onClick={toggle}
+            <button type="button" className="text-btn" onClick={toggle}
               aria-label={theme === "dark" ? "밝은 테마로" : "어두운 테마로"} title={theme === "dark" ? "밝은 테마" : "어두운 테마"}>
-              {theme === "dark" ? "☀" : "☾"}
+              {theme === "dark" ? "Light" : "Dark"}
             </button>
             {!loading && me && (
               <>
@@ -42,14 +41,14 @@ export default function SiteShell() {
             {!loading && !me && (
               <>
                 <Link to="/login" className="btn btn-ghost btn-sm">로그인</Link>
-                <Link to="/signup" className="btn btn-primary btn-sm">가입</Link>
+                <Link to="/signup" className="btn btn-solid btn-sm">가입</Link>
               </>
             )}
           </div>
         </div>
       </header>
       <main className="site-main"><Outlet /></main>
-      <footer className="site-footer">© seulgae · 백엔드 개발과 운영 기록</footer>
+      <footer className="site-footer"><span className="mono">© seulgae</span> · 백엔드 개발과 운영 기록</footer>
     </>
   );
 }
