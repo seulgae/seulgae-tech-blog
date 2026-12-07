@@ -71,4 +71,27 @@ describe("CommentSection", () => {
     expect(screen.getByText("내용 2")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "수정" })).toBeNull();
   });
+
+  it("over-limit disables submit and trims for count", async () => {
+    mockApi({ "GET /api/auth/me": me, "GET /api/posts/a/comments": [] });
+    view();
+    const box = await screen.findByLabelText("댓글 입력");
+    fireEvent.change(box, { target: { value: `  ${"가".repeat(2000)}  ` } });
+    expect(screen.getByRole("button", { name: "등록" })).toBeEnabled();
+    fireEvent.change(box, { target: { value: "가".repeat(2001) } });
+    expect(screen.getByRole("button", { name: "등록" })).toBeDisabled();
+  });
+
+  it("shows server error message", async () => {
+    mockApi({
+      "GET /api/auth/me": me,
+      "GET /api/auth/csrf": { status: 200, body: {} },
+      "GET /api/posts/a/comments": [],
+      "POST /api/posts/a/comments": () => ({ status: 400, body: { message: "답글에는 답글을 달 수 없습니다." } }),
+    });
+    view();
+    fireEvent.change(await screen.findByLabelText("댓글 입력"), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: "등록" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("답글에는 답글을 달 수 없습니다.");
+  });
 });

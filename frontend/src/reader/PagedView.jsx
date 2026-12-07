@@ -15,6 +15,7 @@ export default function PagedView({ children, afterContent, initialRatio = 0, la
   const [count, setCount] = useState(1);
   const [page, setPage] = useState(1);
   const ratioRef = useRef(initialRatio);
+  const pageRef = useRef(1);
   const pointer = useRef(null);
   const userMove = useRef(false);
 
@@ -39,6 +40,36 @@ export default function PagedView({ children, afterContent, initialRatio = 0, la
   }, [box.w]);
 
   useLayoutEffect(() => { recount(); }, [recount, box.h, layoutKey]);
+  useEffect(() => { pageRef.current = page; }, [page]);
+
+  // 본문 뒤(댓글 등)가 늦게 늘거나 줄면 쪽 수만 다시 세고, 보던 쪽은 그대로 둡니다.
+  const recountKeepPage = useCallback(() => {
+    const el = columnsRef.current;
+    if (!el || !box.w) return;
+    const n = pageCount(el.scrollWidth, box.w);
+    const kept = Math.min(pageRef.current, n);
+    setCount(n);
+    setPage(kept);
+    ratioRef.current = ratioForPage(kept, n);
+  }, [box.w]);
+
+  useEffect(() => {
+    const el = columnsRef.current;
+    if (!el) return undefined;
+    const observers = [];
+    if (typeof MutationObserver !== "undefined") {
+      const mo = new MutationObserver(recountKeepPage);
+      mo.observe(el, { childList: true, subtree: true, characterData: true });
+      observers.push(mo);
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(recountKeepPage);
+      const end = el.querySelector(".paged-end");
+      if (end) ro.observe(end);
+      observers.push(ro);
+    }
+    return () => observers.forEach((o) => o.disconnect());
+  }, [recountKeepPage]);
 
   useEffect(() => {
     const el = columnsRef.current;

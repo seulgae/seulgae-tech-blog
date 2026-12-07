@@ -10,8 +10,9 @@ export default function CommentForm({ label, initial = "", submitLabel = "등록
   const [body, setBody] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const over = body.length > MAX_COMMENT_LENGTH;
-  const empty = body.trim().length === 0;
+  const length = body.trim().length;
+  const over = length > MAX_COMMENT_LENGTH;
+  const empty = length === 0;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -34,7 +35,7 @@ export default function CommentForm({ label, initial = "", submitLabel = "등록
         placeholder="댓글을 입력하세요" />
       <div className="comment-form-row">
         <span className="comment-count" data-over={over} aria-live="polite">
-          {body.length} / {MAX_COMMENT_LENGTH}
+          {length} / {MAX_COMMENT_LENGTH}
         </span>
         {onCancel && <button type="button" className="comment-btn" onClick={onCancel}>취소</button>}
         <button type="submit" className="comment-btn comment-btn-primary" disabled={over || empty || busy}>

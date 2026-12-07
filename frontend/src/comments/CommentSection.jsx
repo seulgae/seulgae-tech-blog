@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { commentApi } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -13,15 +13,17 @@ export default function CommentSection({ slug }) {
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState(null);
 
+  const latest = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++latest.current; // 늦게 도착한 옛 응답은 버립니다.
     try {
-      setComments(await commentApi.list(slug));
-      setFailed(false);
+      const list = await commentApi.list(slug);
+      if (mine === latest.current) { setComments(list); setFailed(false); }
     } catch {
-      setFailed(true);
+      if (mine === latest.current) setFailed(true);
     }
   }, [slug]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); return () => { latest.current++; }; }, [load]);
 
   const create = async (body, parentId) => {
     await commentApi.create(slug, { body, parentId });

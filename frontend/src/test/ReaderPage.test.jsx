@@ -35,6 +35,31 @@ function stubLayout() {
   return () => spies.forEach((s) => s.mockRestore());
 }
 
+describe("PagedView growth", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  it("recounts pages when content after the book grows, keeping the current page", async () => {
+    let width = 4000;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1000);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(() => width);
+    saveSettings({ mode: "paged" });
+    mockApi({
+      "GET /api/auth/me": { status: 401, body: {} },
+      "GET /api/posts/a": detail("본문"),
+      "GET /api/posts/a/comments": [],
+    });
+    const { container } = renderAt("/posts/a/read");
+    await screen.findByText("1 / 4");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByText("2 / 4")).toBeInTheDocument();
+    width = 6000;
+    container.querySelector(".paged-end").appendChild(document.createElement("p"));
+    expect(await screen.findByText("2 / 6")).toBeInTheDocument();
+  });
+});
+
 describe("ReaderPage", () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => vi.restoreAllMocks());
