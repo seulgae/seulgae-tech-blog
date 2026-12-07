@@ -1,0 +1,53 @@
+/* 관리자 화면: 회색 대시보드. 막대는 한 색(--accent), 값은 글자로 표기. */
+.admin-page { max-width: 1040px; }
+.admin-page h1 { font-size: 1.4rem; margin: 0 0 1.25rem; }
+.admin-page h2 { font-size: 1rem; margin: 0 0 0.75rem; }
+.admin-empty { color: var(--ink-2); }
+.admin-error { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: var(--radius); background: #fdecec; color: #a12121; border: 1px solid #f3c2c2; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.stat-card { display: flex; flex-direction: column; gap: 0.2rem; padding: 1rem 1.1rem; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; }
+.stat-link:hover { border-color: var(--accent); }
+.stat-label { font-size: 0.8rem; color: var(--ink-2); }
+.stat-value { font-size: 1.8rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-hint { font-size: 0.75rem; color: var(--ink-2); }
+.admin-card { padding: 1.1rem 1.25rem; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 1.25rem; }
+.admin-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.admin-two .admin-card { margin: 0; }
+.admin-list { list-style: none; margin: 0; padding: 0; }
+.admin-list li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
+.admin-list li:first-child { border-top: 0; }
+.admin-list li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.admin-list a { color: var(--accent); white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+.admin-list time { color: var(--ink-2); font-size: 0.8rem; }
+.bar-chart { margin: 0; }
+.bar-chart figcaption { position: absolute; left: -9999px; }
+.bar-mark { fill: var(--accent); }
+.bar-label, .bar-value { font-size: 12px; fill: var(--ink); }
+.bar-value { font-variant-numeric: tabular-nums; fill: var(--ink-2); }
+.admin-tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.admin-tabs button { padding: 0.5rem 0.9rem; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; color: var(--ink-2); }
+.admin-tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.admin-check { display: inline-flex; gap: 0.4rem; margin-bottom: 1rem; font-size: 0.9rem; }
+.admin-table-wrap { overflow-x: auto; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.admin-table th, .admin-table td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.admin-table th { font-size: 0.78rem; color: var(--ink-2); font-weight: 600; }
+.admin-table tr:last-child td { border-bottom: 0; }
+.admin-table .cell-body { max-width: 24rem; overflow-wrap: anywhere; }
+.admin-table .is-deleted { color: var(--ink-2); }
+.admin-table a { color: var(--accent); }
+.admin-actions { display: flex; gap: 0.4rem; align-items: center; }
+.admin-table button, .admin-pager button { padding: 0.3rem 0.7rem; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.admin-table button:hover, .admin-pager button:hover:not(:disabled) { border-color: var(--accent); }
+.admin-table button.danger { color: #a12121; }
+.admin-table select { padding: 0.25rem 0.4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-2); }
+.admin-pager { display: flex; gap: 0.75rem; align-items: center; margin-top: 1rem; font-size: 0.9rem; }
+.admin-pager button:disabled { opacity: 0.5; cursor: default; }
+
+@media (max-width: 720px) {
+  .admin-body { flex-direction: column; }
+  .admin-side { width: auto; min-height: 0; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0.5rem; }
+  .admin-side a { white-space: nowrap; }
+  .admin-content { padding: 1rem; }
+  .admin-two { grid-template-columns: 1fr; }
+}

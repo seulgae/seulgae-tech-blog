@@ -8,7 +8,7 @@ export default function AdminShell() {
     <div className="admin-shell">
       <header className="shell-header">
         <Link to="/admin" className="brand">관리자</Link>
-        <nav aria-label="관리자 메뉴" />
+        <span style={{ flex: 1 }} />
         <div className="shell-user">
           <span>{me?.name}</span>
           <Link to="/">서재로</Link>
