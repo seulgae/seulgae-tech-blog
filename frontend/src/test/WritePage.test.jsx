@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderAt } from "./render";
@@ -80,6 +80,54 @@ describe("WritePage", () => {
     renderAt("/write/a");
     await waitFor(() => expect(screen.getByLabelText("제목")).toHaveValue("제목 a"));
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("권한");
+    expect(await screen.findByRole("alert")).toHaveTextContent("남의 글입니다.");
+  });
+
+  it("shows server message on 400 and stays on the page", async () => {
+    mockApi({
+      "GET /api/auth/me": me, "GET /api/categories": categories, "GET /api/auth/csrf": {},
+      "POST /api/posts": () => ({ status: 400, body: { message: "이미 있는 slug 입니다." } }),
+    });
+    renderAt("/write");
+    await userEvent.type(await screen.findByLabelText("주소(slug)"), "dup");
+    await userEvent.type(screen.getByLabelText("제목"), "t");
+    await userEvent.selectOptions(screen.getByLabelText("카테고리"), "java");
+    await userEvent.type(screen.getByLabelText("본문"), "x");
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("이미 있는 slug 입니다.");
+    expect(screen.getByRole("button", { name: "저장" })).toBeEnabled();
+  });
+
+  it("hides the form when loading the post fails", async () => {
+    mockApi({
+      "GET /api/auth/me": me, "GET /api/categories": categories,
+      "GET /api/posts/a": () => ({ status: 403, body: { message: "볼 수 없습니다." } }),
+    });
+    renderAt("/write/a");
+    expect(await screen.findByRole("alert")).toHaveTextContent("볼 수 없습니다.");
+    expect(screen.queryByRole("button", { name: "저장" })).toBeNull();
+  });
+
+  it("cancel asks before discarding and goes home without history", async () => {
+    mockApi({ "GET /api/auth/me": me, "GET /api/categories": categories, "GET /api/posts*": { content: [], totalElements: 0 } });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    renderAt("/write");
+    await userEvent.type(await screen.findByLabelText("제목"), "t");
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText("제목")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "취소" }));
+    await waitFor(() => expect(screen.queryByLabelText("제목")).toBeNull());
+    confirm.mockRestore();
+  });
+
+  it("warns on beforeunload only when dirty", async () => {
+    mockApi({ "GET /api/auth/me": me, "GET /api/categories": categories });
+    renderAt("/write");
+    const title = await screen.findByLabelText("제목");
+    const fire = () => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+    expect(fire()).toBe(false);
+    await userEvent.type(title, "t");
+    expect(fire()).toBe(true);
   });
 });

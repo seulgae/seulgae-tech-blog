@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { postApi } from "../api/client";
 import EditorToolbar from "../editor/EditorToolbar";
 import { DOCUMENT_TEMPLATES } from "../editor/documentTemplates";
@@ -32,6 +32,7 @@ export default function WritePage() {
   const { slug: editSlug } = useParams();
   const editing = Boolean(editSlug);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [slug, setSlug] = useState(editSlug ?? "");
   const [title, setTitle] = useState("");
@@ -44,6 +45,8 @@ export default function WritePage() {
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [saved, setSaved] = useState(null); // 마지막으로 불러오거나 저장한 내용(변경 여부 비교용)
   const bodyRef = useRef(null);
   const pendingCursor = useRef(null);
 
@@ -68,11 +71,29 @@ export default function WritePage() {
         setCategoryId(p.categoryId ?? "");
         setTagsText((p.tags ?? []).join(", "));
         setBodyMd(p.bodyMd ?? "");
+        setSaved(JSON.stringify([p.title ?? "", p.summary ?? "", p.categoryId ?? "", (p.tags ?? []).join(", "), p.bodyMd ?? ""]));
         setLoading(false);
       })
-      .catch((e) => { if (alive) { setError(e.message); setLoading(false); } });
+      .catch((e) => { if (alive) { setError(e.message); setLoadFailed(true); setLoading(false); } });
     return () => { alive = false; };
   }, [editing, editSlug]);
+
+  const current = JSON.stringify([title, summary, categoryId, tagsText, bodyMd]);
+  const dirty = !loading && !loadFailed && current !== (saved ?? JSON.stringify(["", "", "", "", ""]));
+
+  // 저장하지 않은 내용이 있으면 탭을 닫거나 새로고침할 때 한 번 물어봅니다.
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const cancel = () => {
+    if (dirty && !window.confirm("저장하지 않은 내용이 사라집니다. 나갈까요?")) return;
+    if (location.key !== "default") navigate(-1);
+    else navigate(editing ? `/posts/${encodeURIComponent(editSlug)}` : "/");
+  };
 
   // 조각을 넣은 뒤 커서를 맞춥니다.
   useLayoutEffect(() => {
@@ -84,9 +105,9 @@ export default function WritePage() {
     }
   }, [bodyMd]);
 
-  const insert = (snippet) => {
+  const insert = (snippet, options) => {
     const el = bodyRef.current;
-    const r = insertSnippet(bodyMd, el?.selectionStart ?? bodyMd.length, el?.selectionEnd ?? bodyMd.length, snippet);
+    const r = insertSnippet(bodyMd, el?.selectionStart ?? bodyMd.length, el?.selectionEnd ?? bodyMd.length, snippet, options);
     pendingCursor.current = r.cursor;
     setBodyMd(r.text);
   };
@@ -99,15 +120,17 @@ export default function WritePage() {
     setSaving(true);
     setError(null);
     try {
-      const saved = editing ? await postApi.update(editSlug, payload) : await postApi.create(payload);
-      navigate(`/posts/${encodeURIComponent(saved?.slug ?? slug)}`);
+      const result = editing ? await postApi.update(editSlug, payload) : await postApi.create(payload);
+      setSaved(current); // 저장했으니 더 이상 변경 없음으로 봅니다.
+      navigate(`/posts/${encodeURIComponent(result?.slug ?? slug)}`);
     } catch (e) {
-      setError(e.status === 403 ? "이 글을 저장할 권한이 없습니다." : e.message);
+      setError(e.message);
       setSaving(false);
     }
   };
 
   if (loading) return <p className="library-empty">글을 불러오는 중…</p>;
+  if (loadFailed) return <p className="library-empty" role="alert">{error}</p>;
 
   return (
     <form className="write" onSubmit={save} noValidate>
@@ -169,7 +192,7 @@ export default function WritePage() {
       {error && <p className="write-error" role="alert">{error}</p>}
       <div className="write-actions">
         <button type="submit" className="pill-button" disabled={saving}>{saving ? "저장 중…" : "저장"}</button>
-        <button type="button" className="pill-button" onClick={() => navigate(-1)}>취소</button>
+        <button type="button" className="pill-button" onClick={cancel}>취소</button>
       </div>
     </form>
   );

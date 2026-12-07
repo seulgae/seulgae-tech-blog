@@ -27,4 +27,24 @@ describe("callout", () => {
     expect(c.querySelector("blockquote")).not.toBeNull();
     expect(c.querySelector("aside")).toBeNull();
   });
+
+  it("details snippet pattern renders details and summary", () => {
+    const c = view("<details>\n<summary>제목</summary>\n\n본문 **강조**\n\n</details>");
+    const d = c.querySelector("details");
+    expect(d).not.toBeNull();
+    expect(d.querySelector("summary")).toHaveTextContent("제목");
+    expect(d.querySelector("summary").attributes.length).toBe(0);
+    expect(d.querySelector("strong")).toHaveTextContent("강조");
+  });
+
+  it("other raw html stays inert", () => {
+    const a = view("<details onclick=\"alert(1)\">\n<summary>x</summary>\n\n본문\n\n</details>");
+    expect(a.querySelector("details")).toBeNull();
+    const b = view("<script>alert(1)</script>");
+    expect(b.querySelector("script")).toBeNull();
+    const c = view("<details>\n<summary onclick=\"x()\">t</summary>\n\n본문\n\n</details>");
+    expect(c.querySelector("details")).toBeNull();
+    const d = view("<details>\n<summary>t</summary>\n\n본문");
+    expect(d.querySelector("details")).toBeNull();
+  });
 });

@@ -4,6 +4,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeHighlight from "rehype-highlight";
 import { Link } from "react-router-dom";
 import remarkCallout from "./remarkCallout";
+import remarkDetails from "./remarkDetails";
 
 /** 사이트 안 링크(/로 시작)는 새로고침 없이 이동하고, 바깥 링크는 새 탭으로 엽니다. */
 function MarkdownLink({ href = "", children, ...rest }) {
@@ -16,7 +17,7 @@ function MarkdownLink({ href = "", children, ...rest }) {
 export default function MarkdownView({ source }) {
   return (
     <div className="markdown-body">
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkCallout]} rehypePlugins={[rehypeSlug, rehypeHighlight]}
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkCallout, remarkDetails]} rehypePlugins={[rehypeSlug, rehypeHighlight]}
         components={{ a: MarkdownLink }}>
         {source}
       </ReactMarkdown>
