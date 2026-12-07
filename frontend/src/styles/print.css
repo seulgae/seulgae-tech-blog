@@ -1,18 +1,33 @@
-/* 인쇄: 헤더·목차·댓글 입력·이전/다음 글을 숨기고 흰 종이에 한 단으로. */
+/*
+ * 인쇄: 글 제목과 본문만 검은 글씨로 찍는다.
+ * 화면 테마(다크 기본)와 관계없이 색 토큰을 흰 종이용으로 덮어쓴다. 다크 토큰(html[data-theme])보다
+ * 번들 순서가 앞설 수 있으므로 선택자를 html 로 강하게 잡고 !important 로 고정한다.
+ */
 @media print {
-  .site-header, .site-footer, .reading-progress, .post-aside, .toc-mobile, .post-tools, .post-nav,
-  [data-slot="comments"] form, .comment-form, .comment-actions { display: none !important; }
-  :root, [data-theme="dark"] {
-    --paper: #fff; --paper-2: #fff; --ink: #000; --ink-2: #444; --line: #ccc; --code-bg: #f3f3f3;
-    --code-block-bg: #f5f5f5; --code-block-ink: #000; --accent: #1d4ed8; --accent-soft: #f3f6fb;
+  html, html[data-theme], html[data-theme="dark"] {
+    --paper: #fff !important; --paper-2: #fff !important; --surface-soft: #f3f3f3 !important;
+    --ink: #000 !important; --ink-2: #000 !important; --line: #bbb !important; --line-soft: #ddd !important;
+    --accent: #000 !important; --accent-soft: #f3f3f3 !important; --rule: #000 !important;
+    --code-bg: #f3f3f3 !important; --code-block-bg: #f5f5f5 !important; --code-block-ink: #000 !important;
+    color-scheme: light !important;
   }
-  body { background: #fff !important; color: #000 !important; }
-  .site-main { padding: 0 !important; }
+  html, body { background: #fff !important; color: #000 !important; }
+
+  /* 제목·본문 외에는 모두 숨김: 헤더, 카테고리, 작성자·날짜·버튼, 태그, 목차, 이전/다음 글, 댓글, 푸터 */
+  .site-header, .site-footer, .reading-progress, .post-aside, .toc-mobile,
+  .post-cat, .post-meta, .tag-list, .post-nav, .post-comments, [data-slot="comments"] { display: none !important; }
+
+  .site-main { max-width: none !important; padding: 0 !important; }
   .post-layout { display: block !important; padding: 0 !important; }
+  .post-head { margin: 0 0 1.5rem !important; padding: 0 0 1rem !important; border-bottom: 1px solid #000 !important; }
+  .post-head h1 { color: #000 !important; font-size: 20pt !important; margin: 0 !important; }
+
+  .markdown-body, .markdown-body * { color: #000 !important; }
   .markdown-body { font-size: 11pt !important; line-height: 1.7 !important; }
-  .markdown-body pre { white-space: pre-wrap; word-break: break-word; }
+  .markdown-body a { text-decoration: underline !important; }
+  .markdown-body pre { white-space: pre-wrap; word-break: break-word; background: #f5f5f5 !important; border: 1px solid #bbb !important; }
+  .markdown-body code { background: #f3f3f3 !important; }
   .markdown-body :is(h1, h2, h3) { break-after: avoid; }
   .markdown-body :is(pre, table, img, blockquote) { break-inside: avoid; }
-  .hljs-keyword, .hljs-string, .hljs-title, .hljs-number, .hljs-comment { color: inherit !important; }
   @page { margin: 18mm 16mm; }
 }
