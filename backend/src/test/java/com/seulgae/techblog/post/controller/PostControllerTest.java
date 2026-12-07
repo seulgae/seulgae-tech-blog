@@ -1,7 +1,7 @@
-package com.seulgae.techblog.post;
+package com.seulgae.techblog.post.controller;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -12,11 +12,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.seulgae.techblog.common.ApiException;
-import com.seulgae.techblog.post.PostDtos.PostDetail;
-import com.seulgae.techblog.post.PostDtos.PostPage;
-import com.seulgae.techblog.security.PasswordConfig;
-import com.seulgae.techblog.security.SecurityConfig;
+import com.seulgae.techblog.global.exception.ApiException;
+import com.seulgae.techblog.global.security.PasswordConfig;
+import com.seulgae.techblog.global.security.SecurityConfig;
+import com.seulgae.techblog.post.dto.request.PostListRequestDTO;
+import com.seulgae.techblog.post.dto.response.PostDetailResponseDTO;
+import com.seulgae.techblog.post.dto.response.PostPageResponseDTO;
+import com.seulgae.techblog.post.service.PostService;
 import com.seulgae.techblog.user.UserRepository;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -28,6 +30,13 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+/**
+ * 글 API 의 접근 규칙·검증·오류 응답을 웹 계층만 띄워 확인하는 테스트이다.
+ *
+ * @author seulgae
+ * @version 1.0, 패키지 재배치와 Javadoc 형식 통일
+ * @see PostController
+ */
 @WebMvcTest(PostController.class)
 @Import({SecurityConfig.class, PasswordConfig.class})
 class PostControllerTest {
@@ -40,15 +49,27 @@ class PostControllerTest {
     @MockitoBean PostService postService;
     @MockitoBean UserRepository userRepository;
 
-    private static PostDetail detail(String slug) {
+    private static PostDetailResponseDTO detail(String slug) {
         OffsetDateTime t = OffsetDateTime.parse("2026-12-05T00:00:00+09:00");
-        return new PostDetail(slug, "제목", "요약", "java", List.of("Java"), t, t, "# 본문", null, null);
+        return PostDetailResponseDTO.builder().slug(slug).title("제목").summary("요약").categoryId("java")
+                .tags(List.of("Java")).createdAt(t).updatedAt(t).bodyMd("# 본문").build();
     }
 
     @Test
     void 누구나_목록을_본다() throws Exception {
-        when(postService.list(any(), any(), any(), anyInt(), anyInt())).thenReturn(new PostPage(List.of(), 0, 20, 0));
+        when(postService.list(any())).thenReturn(PostPageResponseDTO.builder().items(List.of()).page(0).size(20).total(0).build());
         mvc.perform(get("/api/posts")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        // 쿼리가 없으면 page 0, size 20 으로 바인딩된다
+        verify(postService).list(new PostListRequestDTO(null, null, null, 0, 20));
+    }
+
+    @Test
+    void 목록_쿼리_조건을_그대로_넘긴다() throws Exception {
+        when(postService.list(any())).thenReturn(PostPageResponseDTO.builder().items(List.of()).page(1).size(5).total(0).build());
+        mvc.perform(get("/api/posts").param("category", "java").param("tag", "JPA").param("q", "검색")
+                        .param("page", "1").param("size", "5"))
+                .andExpect(status().isOk());
+        verify(postService).list(new PostListRequestDTO("java", "JPA", "검색", 1, 5));
     }
 
     @Test

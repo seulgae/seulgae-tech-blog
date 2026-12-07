@@ -2,7 +2,7 @@ package com.seulgae.techblog.importer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.seulgae.techblog.post.PostRepository;
+import com.seulgae.techblog.post.repository.PostRepository;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

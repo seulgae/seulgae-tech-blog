@@ -1,11 +1,15 @@
-package com.seulgae.techblog.post;
+package com.seulgae.techblog.post.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.seulgae.techblog.category.CategoryController;
-import com.seulgae.techblog.common.ApiException;
-import com.seulgae.techblog.post.PostDtos.PostRequest;
+import com.seulgae.techblog.category.service.CategoryService;
+import com.seulgae.techblog.global.exception.ApiException;
+import com.seulgae.techblog.post.dto.request.PostListRequestDTO;
+import com.seulgae.techblog.post.dto.request.PostRequestDTO;
+import com.seulgae.techblog.post.repository.Post;
+import com.seulgae.techblog.post.repository.PostRepository;
+import com.seulgae.techblog.post.service.PostService;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +20,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** 테스트 DB(TEST_DB_URL)에서 글 업무 규칙을 확인합니다. */
+/**
+ * 테스트 DB(TEST_DB_URL)에서 글 업무 규칙을 확인하는 테스트이다.
+ *
+ * @author seulgae
+ * @version 1.0, 패키지 재배치와 Javadoc 형식 통일
+ * @see PostServiceImpl
+ */
 @Tag("db")
 @SpringBootTest(properties = {
         "spring.datasource.url=${TEST_DB_URL}",
@@ -27,11 +37,11 @@ class PostServiceDbTest {
 
     @Autowired PostService postService;
     @Autowired PostRepository postRepository;
-    @Autowired CategoryController categoryController;
+    @Autowired CategoryService categoryService;
     @Autowired JdbcTemplate jdbc;
 
-    private static PostRequest request(String slug, String category, List<String> tags, String body) {
-        return new PostRequest(slug, "제목 " + slug, "요약 " + slug, category, tags, body);
+    private static PostRequestDTO request(String slug, String category, List<String> tags, String body) {
+        return new PostRequestDTO(slug, "제목 " + slug, "요약 " + slug, category, tags, body);
     }
 
     private void insert(String slug, String category, String createdAt, String... tags) {
@@ -50,15 +60,15 @@ class PostServiceDbTest {
         insert("mid-sql", "sql-tuning", "2026-02-01T00:00:00+09:00", "SQL", "Oracle");
         insert("new-java", "java", "2026-03-01T00:00:00+09:00", "Java", "Spring");
 
-        assertThat(postService.list(null, null, null, 0, 20).items())
+        assertThat(postService.list(new PostListRequestDTO(null, null, null, 0, 20)).items())
                 .extracting("slug").containsExactly("new-java", "mid-sql", "old-java");
-        assertThat(postService.list("java", null, null, 0, 20).items())
+        assertThat(postService.list(new PostListRequestDTO("java", null, null, 0, 20)).items())
                 .extracting("slug").containsExactly("new-java", "old-java");
-        assertThat(postService.list(null, "Oracle", null, 0, 20).items())
+        assertThat(postService.list(new PostListRequestDTO(null, "Oracle", null, 0, 20)).items())
                 .extracting("slug").containsExactly("mid-sql");
-        assertThat(postService.list(null, null, "본문 MID", 0, 20).items())
+        assertThat(postService.list(new PostListRequestDTO(null, null, "본문 MID", 0, 20)).items())
                 .extracting("slug").containsExactly("mid-sql");
-        var page = postService.list(null, null, null, 1, 2);
+        var page = postService.list(new PostListRequestDTO(null, null, null, 1, 2));
         assertThat(page.total()).isEqualTo(3);
         assertThat(page.items()).extracting("slug").containsExactly("old-java");
     }
@@ -91,7 +101,7 @@ class PostServiceDbTest {
         postService.delete("my-post");
         assertThatThrownBy(() -> postService.get("my-post"))
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
-        assertThat(postService.list(null, null, null, 0, 20).total()).isZero();
+        assertThat(postService.list(new PostListRequestDTO(null, null, null, 0, 20)).total()).isZero();
         assertThatThrownBy(() -> postService.create(request("my-post", "java", List.of(), "x")))
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM posts WHERE slug='my-post'", Integer.class)).isEqualTo(1);
@@ -112,7 +122,7 @@ class PostServiceDbTest {
         insert("b", "java", "2026-02-01T00:00:00+09:00");
         postService.delete("b");
 
-        var java = categoryController.categories().stream()
+        var java = categoryService.categories().stream()
                 .flatMap(g -> g.subs().stream()).filter(s -> s.id().equals("java")).findFirst().orElseThrow();
         assertThat(java.count()).isEqualTo(1);
     }

@@ -1,7 +1,7 @@
 package com.seulgae.techblog.importer;
 
-import com.seulgae.techblog.post.Post;
-import com.seulgae.techblog.post.PostRepository;
+import com.seulgae.techblog.post.repository.Post;
+import com.seulgae.techblog.post.repository.PostRepository;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

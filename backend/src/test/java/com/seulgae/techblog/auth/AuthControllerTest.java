@@ -8,9 +8,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.seulgae.techblog.common.ClockConfig;
-import com.seulgae.techblog.security.PasswordConfig;
-import com.seulgae.techblog.security.SecurityConfig;
+import com.seulgae.techblog.global.config.ClockConfig;
+import com.seulgae.techblog.global.security.PasswordConfig;
+import com.seulgae.techblog.global.security.SecurityConfig;
 import com.seulgae.techblog.user.User;
 import com.seulgae.techblog.user.UserRepository;
 import java.util.Optional;
