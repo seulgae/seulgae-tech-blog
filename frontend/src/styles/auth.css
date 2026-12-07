@@ -6,7 +6,7 @@
 .auth-form input:focus, .auth-form select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .auth-hint { font-size: 0.75rem; color: var(--ink-2); }
 .auth-error { margin: 0; color: var(--danger); font-size: 0.9rem; }
-.auth-submit { padding: 0.65rem; font: inherit; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 999px; font-weight: 700; cursor: pointer; }
+.auth-submit { padding: 0.65rem; font: inherit; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; }
 .auth-submit:disabled { opacity: 0.6; cursor: default; }
 .auth-alt { margin: 1rem 0 0; font-size: 0.9rem; color: var(--ink-2); text-align: center; }
 .auth-alt a { color: var(--accent); }
