@@ -18,7 +18,7 @@ import org.hibernate.type.SqlTypes;
  * @see PostRepository
  */
 @Entity
-@Table(name = "posts")
+@Table(name = "tb_blog_post")
 public class Post {
 
     @Id

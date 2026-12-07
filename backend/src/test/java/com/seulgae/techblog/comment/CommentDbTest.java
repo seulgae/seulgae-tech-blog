@@ -47,15 +47,15 @@ class CommentDbTest {
     @BeforeEach
     @AfterEach
     void cleanUp() {
-        jdbc.update("DELETE FROM comments WHERE post_id IN (SELECT id FROM posts WHERE slug LIKE 't5-%')");
-        jdbc.update("DELETE FROM posts WHERE slug LIKE 't5-%'");
-        jdbc.update("DELETE FROM users WHERE username LIKE 't5\\_%'");
+        jdbc.update("DELETE FROM tb_blog_comment WHERE post_id IN (SELECT id FROM tb_blog_post WHERE slug LIKE 't5-%')");
+        jdbc.update("DELETE FROM tb_blog_post WHERE slug LIKE 't5-%'");
+        jdbc.update("DELETE FROM tb_blog_member WHERE username LIKE 't5\\_%'");
     }
 
     private void insertPost(String slug, boolean deleted) {
-        jdbc.update("INSERT INTO posts (slug, title, summary, body_md, category_id, tags, created_at, updated_at, deleted_at)"
+        jdbc.update("INSERT INTO tb_blog_post (slug, title, summary, body_md, category_id, tags, created_at, updated_at, deleted_at)"
                 + " SELECT ?, '제목', '요약', '본문', id, ARRAY[]::text[], now(), now(), "
-                + (deleted ? "now()" : "NULL") + " FROM categories LIMIT 1", slug);
+                + (deleted ? "now()" : "NULL") + " FROM tb_blog_category LIMIT 1", slug);
     }
 
     private Cookie login(String username, int grade) throws Exception {
@@ -63,7 +63,7 @@ class CommentDbTest {
                 .content("{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD + "\",\"email\":\""
                         + username + "@example.com\",\"name\":\"" + username + "\",\"signupSource\":\"지인\"}"))
                 .andExpect(status().isCreated());
-        jdbc.update("UPDATE users SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
+        jdbc.update("UPDATE tb_blog_member SET status = 'ACTIVE', grade = ? WHERE username = ?", grade, username);
         // Spring Session JDBC 는 SESSION 쿠키로 세션을 찾으므로 로그인 응답의 쿠키를 다음 요청에 싣는다.
         return mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD + "\"}"))

@@ -4,11 +4,13 @@ import { adminApi } from "../../api/client";
 import StatCard from "../../admin/StatCard";
 import BarChart from "../../admin/BarChart";
 import "../../styles/admin.css";
+import usePageTitle from "../../components/usePageTitle";
 
 const fmt = (iso) => (iso ? iso.slice(0, 10) : "");
 
 /** 관리자 대시보드: 지표 카드, 카테고리 분포, 최근 글·댓글. */
 export default function DashboardPage() {
+  usePageTitle("관리자 대시보드");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 

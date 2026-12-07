@@ -36,7 +36,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     /** 목록 검색의 공통 FROM·WHERE 절이다. */
     String FILTER = """
-            FROM posts p
+            FROM tb_blog_post p
             WHERE p.deleted_at IS NULL
               AND (CAST(:category AS text) IS NULL OR p.category_id = :category)
               AND (CAST(:tag AS text) IS NULL OR :tag = ANY(p.tags))
@@ -69,7 +69,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
      * @return 이전 글
      */
     @Query(value = """
-            SELECT * FROM posts WHERE deleted_at IS NULL
+            SELECT * FROM tb_blog_post WHERE deleted_at IS NULL
               AND (created_at, id) < (:createdAt, :id)
             ORDER BY created_at DESC, id DESC LIMIT 1
             """, nativeQuery = true)
@@ -83,7 +83,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
      * @return 다음 글
      */
     @Query(value = """
-            SELECT * FROM posts WHERE deleted_at IS NULL
+            SELECT * FROM tb_blog_post WHERE deleted_at IS NULL
               AND (created_at, id) > (:createdAt, :id)
             ORDER BY created_at ASC, id ASC LIMIT 1
             """, nativeQuery = true)

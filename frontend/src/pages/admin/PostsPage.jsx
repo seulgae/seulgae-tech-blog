@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { adminApi } from "../../api/client";
 import "../../styles/admin.css";
+import usePageTitle from "../../components/usePageTitle";
 
 const fmt = (iso) => (iso ? iso.slice(0, 10) : "-");
 
 /** 글 관리: 삭제 포함 토글, 복구·삭제·수정. */
 export default function PostsPage() {
+  usePageTitle("글 관리");
   const [includeDeleted, setIncludeDeleted] = useState(false);
   const [page, setPage] = useState(0);
   const [data, setData] = useState(null);

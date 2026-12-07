@@ -4,8 +4,9 @@ import { postApi } from "../api/client";
 import EditorToolbar from "../editor/EditorToolbar";
 import { DOCUMENT_TEMPLATES } from "../editor/documentTemplates";
 import { insertSnippet } from "../editor/insert";
-import MarkdownView from "../reader/MarkdownView";
+import MarkdownView from "../components/MarkdownView";
 import "../styles/write.css";
+import usePageTitle from "../components/usePageTitle";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -30,6 +31,7 @@ export function validate({ slug, title, summary, categoryId, tags, bodyMd }) {
 /** 글쓰기(/write)와 수정(/write/:slug). 왼쪽 편집, 오른쪽 미리보기(모바일은 탭 전환). */
 export default function WritePage() {
   const { slug: editSlug } = useParams();
+  usePageTitle(editSlug ? "글 수정" : "새 글 쓰기");
   const editing = Boolean(editSlug);
   const navigate = useNavigate();
   const location = useLocation();
@@ -129,8 +131,8 @@ export default function WritePage() {
     }
   };
 
-  if (loading) return <p className="library-empty">글을 불러오는 중…</p>;
-  if (loadFailed) return <p className="library-empty" role="alert">{error}</p>;
+  if (loading) return <p className="state-box">글을 불러오는 중…</p>;
+  if (loadFailed) return <p className="state-box" role="alert">{error}</p>;
 
   return (
     <form className="write" onSubmit={save} noValidate>

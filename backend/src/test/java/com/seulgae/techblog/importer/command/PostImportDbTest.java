@@ -42,22 +42,22 @@ class PostImportDbTest {
 
     @Test
     void 두_번_실행하면_두_번째는_모두_건너뛴다() throws Exception {
-        jdbc.update("DELETE FROM posts");
+        jdbc.update("DELETE FROM tb_blog_post");
         PostImportCommand command = new PostImportCommand(postRepository, memberRepository, null);
 
         assertThat(command.importDirectory(BACKUP)).isEqualTo(new PostImportCommand.Result(106, 0));
         assertThat(command.importDirectory(BACKUP)).isEqualTo(new PostImportCommand.Result(0, 106));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM posts", Integer.class)).isEqualTo(106);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM posts WHERE body_md LIKE '%](/blog%'", Integer.class))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_blog_post", Integer.class)).isEqualTo(106);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_blog_post WHERE body_md LIKE '%](/blog%'", Integer.class))
                 .isZero();
     }
 
     @Test
     void importedBodiesMatchBackup() throws Exception {
-        jdbc.update("DELETE FROM posts");
+        jdbc.update("DELETE FROM tb_blog_post");
         new PostImportCommand(postRepository, memberRepository, null).importDirectory(BACKUP);
 
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM posts", Integer.class)).isEqualTo(106);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_blog_post", Integer.class)).isEqualTo(106);
         List<Path> files;
         try (Stream<Path> stream = Files.list(BACKUP)) {
             files = stream.filter(p -> p.getFileName().toString().endsWith(".md")).toList();
@@ -65,7 +65,7 @@ class PostImportDbTest {
         for (Path file : files) {
             ParsedPost parsed = MarkdownPostParser.parse(file.getFileName().toString(),
                     Files.readString(file, StandardCharsets.UTF_8));
-            String stored = jdbc.queryForObject("SELECT body_md FROM posts WHERE slug = ?", String.class,
+            String stored = jdbc.queryForObject("SELECT body_md FROM tb_blog_post WHERE slug = ?", String.class,
                     parsed.slug());
             assertThat(stored).as(parsed.slug()).isEqualTo(LinkRewriter.rewrite(parsed.bodyMd()));
         }
@@ -73,13 +73,13 @@ class PostImportDbTest {
 
     @Test
     void 가져온_글의_작성자는_첫_활성_관리자이고_없으면_비어_있다() throws Exception {
-        jdbc.update("DELETE FROM posts");
+        jdbc.update("DELETE FROM tb_blog_post");
         new PostImportCommand(postRepository, memberRepository, null).importDirectory(BACKUP);
 
         List<Long> adminIds = jdbc.queryForList(
-                "SELECT id FROM users WHERE grade = 3 AND status = 'ACTIVE' ORDER BY id LIMIT 1", Long.class);
+                "SELECT id FROM tb_blog_member WHERE grade = 3 AND status = 'ACTIVE' ORDER BY id LIMIT 1", Long.class);
         Long expected = adminIds.isEmpty() ? null : adminIds.get(0);
-        List<Long> authors = jdbc.queryForList("SELECT DISTINCT author_id FROM posts", Long.class);
+        List<Long> authors = jdbc.queryForList("SELECT DISTINCT author_id FROM tb_blog_post", Long.class);
         assertThat(authors).hasSize(1);
         assertThat(authors.get(0)).isEqualTo(expected);
     }

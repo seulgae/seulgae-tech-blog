@@ -2,11 +2,13 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { authApi } from "../api/client";
 import "../styles/auth.css";
+import usePageTitle from "../components/usePageTitle";
 
 const SOURCES = ["지인 추천", "검색", "GitHub", "기타"];
 
 /** 회원 가입 신청 화면. 관리자 승인 전까지는 로그인할 수 없습니다. */
 export default function SignupPage() {
+  usePageTitle("회원가입");
   const [form, setForm] = useState({ username: "", password: "", passwordConfirm: "", email: "", name: "" });
   const [source, setSource] = useState("");
   const [sourceEtc, setSourceEtc] = useState("");

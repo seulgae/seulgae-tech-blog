@@ -1,43 +1,52 @@
-/* 디자인 토큰. 종이 책 느낌의 독서 화면 + 깔끔한 관리자 화면. */
+/* 디자인 토큰: 푸른 계열의 모던한 블로그. 다크 테마는 <html data-theme="dark">. */
 :root {
-  --paper: #fbf8f1;
-  --paper-2: #f3eee2;
-  --ink: #2b2620;
-  --ink-2: #6b6256;
-  --line: #e4ddcc;
-  --accent: #8a3b2a;
+  --paper: #f8fafc;      /* 페이지 배경 */
+  --paper-2: #ffffff;    /* 카드·입력 배경 */
+  --ink: #0f172a;        /* 본문 글자 */
+  --ink-2: #64748b;      /* 보조 글자 */
+  --line: #e2e8f0;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-soft: #eff6ff;
   --accent-ink: #ffffff;
-  --code-bg: #f1ece0;
-  --danger: #b3261e;
-  --ok: #2e7d4f;
+  --code-bg: #f1f5f9;
+  --code-block-bg: #0f172a;
+  --code-block-ink: #e2e8f0;
+  --danger: #dc2626;
+  --ok: #059669;
 
-  --font-serif: "Noto Serif KR", "Nanum Myeongjo", "Batang", serif;
-  --font-ui: "Pretendard", -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  /* 가독성 좋은 고딕(Pretendard) 하나로 본문·UI 를 통일한다. */
+  --font-ui: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-serif: var(--font-ui);
+  --font-mono: "JetBrains Mono", "D2Coding", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  --radius: 6px;
-  --shadow: 0 1px 2px rgba(43, 38, 32, 0.08), 0 4px 14px rgba(43, 38, 32, 0.06);
-  --header-h: 56px;
-}
-
-/* 독서 테마: 뷰어와 책 화면에서 data-reader-theme 로 바꾼다. */
-[data-reader-theme="white"] {
-  --paper: #ffffff; --paper-2: #f5f5f5; --ink: #1a1a1a; --ink-2: #666666;
-  --line: #e5e5e5; --accent: #1f5fbf; --code-bg: #f3f3f3;
-}
-[data-reader-theme="sepia"] {
-  --paper: #f4ecd8; --paper-2: #eadfc3; --ink: #433422; --ink-2: #7a6a52;
-  --line: #d9ccaa; --accent: #8a3b2a; --code-bg: #eadfc3;
-}
-[data-reader-theme="dark"] {
-  --paper: #1c1b19; --paper-2: #262522; --ink: #dcd6c8; --ink-2: #9a9384;
-  --line: #3a3833; --accent: #e0a17c; --accent-ink: #1c1b19; --code-bg: #2a2926;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.06), 0 12px 32px rgba(37, 99, 235, 0.14);
+  --header-h: 64px;
+  color-scheme: light;
 }
 
-/* 관리자 화면은 종이 색 대신 차분한 회색 대시보드. */
-.admin-shell {
-  --paper: #f6f7f9; --paper-2: #ffffff; --ink: #1f2430; --ink-2: #667085;
-  --line: #e1e4ea; --accent: #2b59c3; --accent-ink: #fff;
-  background: var(--paper); color: var(--ink);
-  font-family: var(--font-ui);
+[data-theme="dark"] {
+  --paper: #0b1220;
+  --paper-2: #111a2e;
+  --ink: #e2e8f0;
+  --ink-2: #94a3b8;
+  --line: #1e293b;
+  --accent: #60a5fa;
+  --accent-strong: #93c5fd;
+  --accent-soft: #172554;
+  --accent-ink: #0b1220;
+  --code-bg: #1e293b;
+  --code-block-bg: #020617;
+  --code-block-ink: #e2e8f0;
+  --danger: #f87171;
+  --ok: #34d399;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(96, 165, 250, 0.15);
+  color-scheme: dark;
 }
+
+/* 관리자 화면도 같은 블루 톤을 쓴다. */
+.admin-shell { background: var(--paper); color: var(--ink); font-family: var(--font-ui); }

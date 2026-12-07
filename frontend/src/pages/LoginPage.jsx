@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import "../styles/auth.css";
+import usePageTitle from "../components/usePageTitle";
 
 /** 같은 사이트 안의 상대 경로("/..." 이며 "//" 나 "/\" 가 아닌 것)만 허용합니다. 그 밖은 "/" 입니다. */
 export function safeNext(raw) {
@@ -24,6 +25,7 @@ export function loginErrorMessage(err) {
 
 /** 로그인 화면. 성공하면 next 경로(없으면 홈)로 이동합니다. */
 export default function LoginPage() {
+  usePageTitle("로그인");
   const { me, login } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();

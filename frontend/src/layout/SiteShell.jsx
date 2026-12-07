@@ -1,0 +1,55 @@
+import { useEffect, useState } from "react";
+import { Link, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
+import useTheme from "../components/useTheme";
+
+/** 블로그 공통 틀: 상단 고정 헤더 + 본문. 메뉴는 등급에 따라 달라집니다(글쓰기 2 이상, 관리자 3). */
+export default function SiteShell() {
+  const { me, loading, logout } = useAuth();
+  const { theme, toggle } = useTheme();
+  const navigate = useNavigate();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <>
+      <header className="site-header" data-scrolled={scrolled || undefined}>
+        <div className="site-header-inner">
+          <Link to="/" className="brand" aria-label="seulgae.log 홈">
+            <img src="/favicon.svg" alt="" width="28" height="28" />
+            <span>seulgae<b>.log</b></span>
+          </Link>
+          <nav className="site-nav" aria-label="주 메뉴">
+            {me && me.grade >= 2 && <Link to="/write">글쓰기</Link>}
+            {me && me.grade >= 3 && <Link to="/admin">관리자</Link>}
+          </nav>
+          <div className="site-actions">
+            <button type="button" className="icon-button" onClick={toggle}
+              aria-label={theme === "dark" ? "밝은 테마로" : "어두운 테마로"} title={theme === "dark" ? "밝은 테마" : "어두운 테마"}>
+              {theme === "dark" ? "☀" : "☾"}
+            </button>
+            {!loading && me && (
+              <>
+                <span className="site-user">{me.name}</span>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={async () => { await logout(); navigate("/"); }}>로그아웃</button>
+              </>
+            )}
+            {!loading && !me && (
+              <>
+                <Link to="/login" className="btn btn-ghost btn-sm">로그인</Link>
+                <Link to="/signup" className="btn btn-primary btn-sm">가입</Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+      <main className="site-main"><Outlet /></main>
+      <footer className="site-footer">© seulgae · 백엔드 개발과 운영 기록</footer>
+    </>
+  );
+}

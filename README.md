@@ -1,5 +1,5 @@
 # seulgae-tech-blog
-슬개 기술 블로그. 글을 책처럼 넘겨 읽는 리더 화면, 회원 등급, 댓글, 관리자 대시보드를 갖춘 Spring Boot + React 프로젝트입니다.
+슬개 기술 블로그. 카드 목록과 스크롤로 읽는 글 화면(블루 톤, 라이트·다크), 회원 등급, 댓글, 관리자 대시보드를 갖춘 Spring Boot + React 프로젝트입니다.
 
 ## 구조
 
@@ -8,14 +8,14 @@ backend/    Spring Boot API (패키지 com.seulgae.techblog)
   <도메인>/{controller, dto/request, dto/response, repository, service, service/impl}
   global/{exception, config, security}
   src/main/resources/db/migration   Flyway (V1 초기, V2 회원·댓글)
-frontend/   React + Vite 화면 (책 소개·뷰어·글쓰기·로그인·관리자)
+frontend/   React + Vite 화면 (홈 카드 목록·글 상세·글쓰기·로그인·관리자)
 backup/posts-md/   글 md 원본 백업 (DB 가 원본, 재가져오기용)
 deploy/     배포 스크립트·절차 (deploy/README.md)
 docs/       설계 문서
 ```
 
-주요 화면: `/`, `/posts/:slug`(책 소개), `/posts/:slug/read`(뷰어), `/write`, `/write/:slug`, `/login`, `/signup`, `/admin`, `/admin/members`, `/admin/posts`, `/admin/comments`.
-독서 설정과 읽던 위치는 브라우저 localStorage(`reader.settings`, `reader.progress.<slug>`)에만 저장합니다.
+주요 화면: `/`, `/posts/:slug`(글 상세, 예전 `/posts/:slug/read` 는 여기로 이동), `/write`, `/write/:slug`, `/login`, `/signup`, `/admin`, `/admin/members`, `/admin/posts`, `/admin/comments`.
+테마(라이트·다크)만 브라우저 localStorage(`theme`)에 저장합니다. DB 테이블은 `tb_blog_<이름>` 규칙(V3)입니다.
 
 ## 회원 등급
 
@@ -70,4 +70,4 @@ java -jar build\libs\techblog.jar --spring.profiles.active=local,import --spring
 
 - [ ] `./gradlew dbTest` 를 TEST_DB_URL(테스트 DB)에 대해 실행해 전부 통과 (V2 마이그레이션 포함)
 - [ ] `./gradlew test`, `npm test`, `npm run build` 통과
-- [ ] 실제 시나리오 점검: 가입 → 관리자 승인 → 댓글/대댓글 → 운영자 승격 → 문서 틀로 글 작성 → 뷰어(모바일/데스크톱, 두 모드) → 인쇄 미리보기 → 대시보드 수치 확인
+- [ ] 실제 시나리오 점검: 가입 → 관리자 승인 → 댓글/대댓글 → 운영자 승격 → 문서 틀로 글 작성 → 글 상세(모바일/데스크톱) → 인쇄 미리보기 → 대시보드 수치 확인

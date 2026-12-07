@@ -19,7 +19,7 @@ import java.time.OffsetDateTime;
  * @see MemberGrade
  */
 @Entity
-@Table(name = "users")
+@Table(name = "tb_blog_member")
 public class Member {
 
     @Id

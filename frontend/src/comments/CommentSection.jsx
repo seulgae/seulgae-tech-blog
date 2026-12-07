@@ -47,7 +47,7 @@ export default function CommentSection({ slug }) {
   const next = encodeURIComponent(location.pathname + location.search);
 
   return (
-    <section className="reader-comments" data-slot="comments" aria-label="댓글">
+    <section className="post-comments" data-slot="comments" aria-label="댓글">
       <h2 className="comments-title">댓글{comments ? ` ${countAll(comments)}` : ""}</h2>
       {me ? (
         <CommentForm label="댓글 입력" onSubmit={(b) => create(b, null)} />

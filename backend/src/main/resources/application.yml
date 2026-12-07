@@ -11,7 +11,7 @@ spring:
       mode: never
   session:
     jdbc:
-      table-name: techblog_session
+      table-name: tb_blog_session
       initialize-schema: never
   flyway:
     schemas: techblog

@@ -25,7 +25,7 @@ public interface CategoryRepository extends JpaRepository<Category, String> {
      *
      * @return {카테고리 식별자, 글 수} 행 목록
      */
-    @Query(value = "SELECT category_id, count(*) FROM posts WHERE deleted_at IS NULL GROUP BY category_id",
+    @Query(value = "SELECT category_id, count(*) FROM tb_blog_post WHERE deleted_at IS NULL GROUP BY category_id",
             nativeQuery = true)
     List<Object[]> countLivePostsByCategory();
 }

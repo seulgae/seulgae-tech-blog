@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { adminApi } from "../../api/client";
 import "../../styles/admin.css";
+import usePageTitle from "../../components/usePageTitle";
 
 const fmt = (iso) => (iso ? iso.slice(0, 16).replace("T", " ") : "-");
 
 /** 댓글 관리: 최신순 목록과 삭제. */
 export default function CommentsPage() {
+  usePageTitle("댓글 관리");
   const [page, setPage] = useState(0);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");

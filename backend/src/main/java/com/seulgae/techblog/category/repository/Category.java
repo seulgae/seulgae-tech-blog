@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
  * @see CategoryRepository
  */
 @Entity
-@Table(name = "categories")
+@Table(name = "tb_blog_category")
 public class Category {
 
     @Id
