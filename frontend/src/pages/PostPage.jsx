@@ -7,6 +7,7 @@ import Toc from "../components/Toc";
 import { extractHeadings } from "../components/headings";
 import { formatDotDate } from "../components/format";
 import usePageTitle from "../components/usePageTitle";
+import ReviewPromptButton from "../components/ReviewPromptButton";
 import NotFoundPage from "./NotFoundPage";
 import "../styles/print.css";
 
@@ -86,6 +87,7 @@ export default function PostPage() {
               <time dateTime={post.createdAt}>{formatDotDate(post.createdAt)}</time>
               <span className="post-tools">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.print()}>인쇄</button>
+                {post.canEdit && <ReviewPromptButton post={post} />}
                 {post.canEdit && <Link className="btn btn-ghost btn-sm" to={`/write/${encodeURIComponent(post.slug)}`}>수정</Link>}
                 {post.canEdit && <button type="button" className="btn btn-ghost btn-sm danger" onClick={remove}>삭제</button>}
               </span>

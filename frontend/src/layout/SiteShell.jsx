@@ -21,7 +21,7 @@ export default function SiteShell() {
       <header className="site-header" data-scrolled={scrolled || undefined}>
         <div className="site-header-inner">
           <Link to="/" className="brand" aria-label="seulgae.log 홈">
-            <span className="brand-sig" aria-hidden="true">seulgae<span className="brand-br">(</span><i>log</i><span className="brand-br">);</span></span>
+            <span className="brand-sig" aria-hidden="true">seulgae<span className="brand-br">(</span><i>blog</i><span className="brand-br">);</span></span>
           </Link>
           <nav className="site-nav" aria-label="주 메뉴">
             {me && me.grade >= 2 && <Link to="/write">글쓰기</Link>}

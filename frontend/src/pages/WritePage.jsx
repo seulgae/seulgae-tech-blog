@@ -7,6 +7,7 @@ import { insertSnippet } from "../editor/insert";
 import MarkdownView from "../components/MarkdownView";
 import "../styles/write.css";
 import usePageTitle from "../components/usePageTitle";
+import ReviewPromptButton from "../components/ReviewPromptButton";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -195,6 +196,7 @@ export default function WritePage() {
       <div className="write-actions">
         <button type="submit" className="pill-button" disabled={saving}>{saving ? "저장 중…" : "저장"}</button>
         <button type="button" className="pill-button" onClick={cancel}>취소</button>
+        <ReviewPromptButton post={{ title, summary, bodyMd, tags: parseTags(tagsText) }} />
       </div>
     </form>
   );

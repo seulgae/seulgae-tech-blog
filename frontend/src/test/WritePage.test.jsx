@@ -130,4 +130,17 @@ describe("WritePage", () => {
     await userEvent.type(title, "t");
     expect(fire()).toBe(true);
   });
+
+  it("AI review copies the draft being written", async () => {
+    const writeText = vi.fn().mockResolvedValue();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    mockApi({ "GET /api/auth/me": me, "GET /api/categories": categories });
+    renderAt("/write");
+    await userEvent.type(await screen.findByLabelText("제목"), "초안 제목");
+    await userEvent.type(screen.getByLabelText("본문"), "초안 본문입니다");
+    await userEvent.click(screen.getByRole("button", { name: "AI 검토" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalled());
+    expect(writeText.mock.calls[0][0]).toContain("제목: 초안 제목");
+    expect(writeText.mock.calls[0][0]).toContain("초안 본문입니다");
+  });
 });

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderAt } from "./render";
 import { categories, mockApi, summary } from "./server";
 
@@ -36,5 +36,25 @@ describe("PostPage", () => {
     mockApi({ ...base(null), "GET /api/posts/hello": detail() });
     renderAt("/posts/hello/read");
     expect(await screen.findByRole("heading", { level: 1, name: "제목 hello" })).toBeInTheDocument();
+  });
+
+  it("AI review button copies a prompt with title and body for editors only", async () => {
+    const writeText = vi.fn().mockResolvedValue();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    mockApi({ ...base({ id: 1, username: "op", name: "운영자", grade: 2 }), "GET /api/posts/hello": detail({ canEdit: true }) });
+    renderAt("/posts/hello");
+    fireEvent.click(await screen.findByRole("button", { name: "AI 검토" }));
+    expect(await screen.findByRole("button", { name: "복사됨 ✓" })).toBeInTheDocument();
+    const prompt = writeText.mock.calls[0][0];
+    expect(prompt).toContain("제목: 제목 hello");
+    expect(prompt).toContain("## 첫 장");
+    expect(prompt).toContain("오탈자");
+  });
+
+  it("hides AI review for readers", async () => {
+    mockApi({ ...base(null), "GET /api/posts/hello": detail() });
+    renderAt("/posts/hello");
+    await screen.findByRole("heading", { level: 1, name: "제목 hello" });
+    expect(screen.queryByRole("button", { name: "AI 검토" })).toBeNull();
   });
 });
