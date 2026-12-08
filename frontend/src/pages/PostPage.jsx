@@ -8,6 +8,7 @@ import { extractHeadings } from "../components/headings";
 import { formatDotDate } from "../components/format";
 import usePageTitle from "../components/usePageTitle";
 import ReviewPromptButton from "../components/ReviewPromptButton";
+import RelatedPosts from "../components/RelatedPosts";
 import NotFoundPage from "./NotFoundPage";
 import "../styles/print.css";
 
@@ -92,11 +93,6 @@ export default function PostPage() {
                 {post.canEdit && <button type="button" className="btn btn-ghost btn-sm danger" onClick={remove}>삭제</button>}
               </span>
             </div>
-            {post.tags?.length > 0 && (
-              <ul className="tag-list" aria-label="태그">
-                {post.tags.map((t) => <li key={t}><Link className="tag-link" to={`/?tag=${encodeURIComponent(t)}`}>#{t}</Link></li>)}
-              </ul>
-            )}
           </header>
 
           {headings.length > 0 && (
@@ -108,18 +104,16 @@ export default function PostPage() {
 
           <MarkdownView source={post.bodyMd ?? ""} />
 
-          <nav className="post-nav" aria-label="이전·다음 글">
-            {post.prev ? (
-              <Link to={`/posts/${encodeURIComponent(post.prev.slug)}`} className="post-nav-item prev">
-                <span>Prev</span><strong>{post.prev.title}</strong>
-              </Link>
-            ) : <span />}
-            {post.next ? (
-              <Link to={`/posts/${encodeURIComponent(post.next.slug)}`} className="post-nav-item next">
-                <span>Next</span><strong>{post.next.title}</strong>
-              </Link>
-            ) : <span />}
-          </nav>
+          {post.tags?.length > 0 && (
+            <section className="tag-box" aria-label="태그">
+              <h2 className="tag-box-title">태그</h2>
+              <ul className="tag-chips">
+                {post.tags.map((t) => <li key={t}><Link className="tag-chip" to={`/?tag=${encodeURIComponent(t)}`}>{t}</Link></li>)}
+              </ul>
+            </section>
+          )}
+
+          <RelatedPosts slug={post.slug} categoryId={post.categoryId} categoryLabel={label} />
 
           <CommentSection slug={slug} />
         </article>
