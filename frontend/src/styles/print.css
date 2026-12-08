@@ -15,7 +15,7 @@
 
   /* 제목·본문 외에는 모두 숨김: 헤더, 카테고리, 작성자·날짜·버튼, 태그, 목차, 이전/다음 글, 댓글, 푸터 */
   .site-header, .site-footer, .reading-progress, .post-aside, .toc-mobile,
-  .post-cat, .post-meta, .tag-list, .post-nav, .post-comments, [data-slot="comments"] { display: none !important; }
+  .post-cat, .post-meta, .tag-box, .related, .post-comments, [data-slot="comments"] { display: none !important; }
 
   .site-main { max-width: none !important; padding: 0 !important; }
   .post-layout { display: block !important; padding: 0 !important; }

@@ -14,14 +14,12 @@ export default function HomePage() {
   const category = params.get("category") ?? "";
   const tag = params.get("tag") ?? "";
   const page = Math.max(0, Number.parseInt(params.get("page") ?? "1", 10) - 1 || 0);
-  const [draft, setDraft] = useState(q);
   const [groups, setGroups] = useState([]);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
   usePageTitle(tag ? `#${tag}` : q ? `"${q}" 검색` : null);
 
-  useEffect(() => { setDraft(q); }, [q]);
   useEffect(() => {
     postApi.categories().then((g) => setGroups(g ?? [])).catch(() => setGroups([]));
   }, []);
@@ -54,21 +52,13 @@ export default function HomePage() {
 
   return (
     <div className="home">
-      <section className="home-head">
-        <p className="home-kicker">seulgae / log</p>
-        <h1>개발하며 배운 것들을 기록합니다</h1>
-        <form className="search-box" role="search" onSubmit={(e) => { e.preventDefault(); update({ q: draft.trim() }); }}>
-          <input type="search" aria-label="글 검색" placeholder="검색어를 입력하세요"
-            value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <button type="submit">검색</button>
-        </form>
-      </section>
-
       <div className="home-body">
         <section className="home-list" aria-label="글 목록">
           <div className="list-head">
-            <span>{category ? labels[category] ?? category : "전체 글"}{tag && <> · #{tag}</>}{q && <> · “{q}”</>}</span>
-            {result && <span className="mono">{result.total} posts</span>}
+            <h1 className="list-title">
+              {category ? labels[category] ?? category : "전체 글"}{tag && <> · #{tag}</>}{q && <> · “{q}”</>}
+              {result && <em className="list-count">{result.total}</em>}
+            </h1>
             {(tag || q) && <button type="button" className="link-btn" onClick={() => update({ tag: "", q: "" })}>필터 해제</button>}
           </div>
 
@@ -78,8 +68,8 @@ export default function HomePage() {
 
           {result && result.items.length > 0 && (
             <ol className="post-list">
-              {result.items.map((p, i) => (
-                <PostRow key={p.slug} post={p} index={result.total - (page * PAGE_SIZE + i)} categoryLabel={labels[p.categoryId]} />
+              {result.items.map((p) => (
+                <PostRow key={p.slug} post={p} categoryLabel={labels[p.categoryId]} />
               ))}
             </ol>
           )}

@@ -11,17 +11,22 @@ const base = (me) => ({
   "GET /api/auth/me": () => (me ? { status: 200, body: me } : { status: 401, body: { message: "no" } }),
   "GET /api/categories": categories,
   "GET /api/posts/hello/comments": [],
+  "GET /api/posts?category=java&page=0&size=6": { items: [summary("hello"), summary("r1"), summary("r2")], page: 0, size: 6, total: 3 },
 });
 
 describe("PostPage", () => {
-  it("renders the whole body for scrolling, toc, prev link and page title", async () => {
+  it("renders the whole body for scrolling, toc, tags, related posts and page title", async () => {
     mockApi({ ...base(null), "GET /api/posts/hello": detail() });
     renderAt("/posts/hello");
     expect(await screen.findByRole("heading", { level: 1, name: "제목 hello" })).toBeInTheDocument();
     expect(screen.getByText("본문입니다.")).toBeInTheDocument();
     expect(screen.getByText("끝.")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "첫 장" }).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /예전 글/ })).toHaveAttribute("href", "/posts/old");
+    expect(screen.getByRole("link", { name: "Java" })).toHaveAttribute("href", "/?tag=Java");
+    const related = await screen.findByRole("region", { name: "같은 카테고리의 다른 글" });
+    expect(related).toHaveTextContent("제목 r1");
+    expect(related).not.toHaveTextContent("제목 hello");
+    expect(screen.queryByText("Prev")).toBeNull();
     expect(screen.queryByRole("link", { name: "수정" })).toBeNull();
     await waitFor(() => expect(document.title).toBe("제목 hello · seulgae.log"));
   });

@@ -49,4 +49,18 @@ describe("HomePage", () => {
     expect(pageNumbers(0, 3)).toEqual([0, 1, 2]);
     expect(pageNumbers(5, 12)).toEqual([0, null, 3, 4, 5, 6, 7, null, 11]);
   });
+
+  it("header search goes to home with q", async () => {
+    const calls = mockApi({
+      ...anonymous,
+      "GET /api/posts?page=0&size=10": { items: [summary("a")], page: 0, size: 10, total: 1 },
+      "GET /api/posts?q=kafka&page=0&size=10": { items: [summary("k")], page: 0, size: 10, total: 1 },
+    });
+    renderAt("/");
+    await screen.findByRole("link", { name: /제목 a/ });
+    fireEvent.change(screen.getByRole("searchbox", { name: "글 검색" }), { target: { value: "kafka" } });
+    fireEvent.click(screen.getByRole("button", { name: "검색" }));
+    expect(await screen.findByRole("link", { name: /제목 k/ })).toBeInTheDocument();
+    expect(calls.some((c) => c.path.startsWith("/api/posts?q=kafka"))).toBe(true);
+  });
 });
