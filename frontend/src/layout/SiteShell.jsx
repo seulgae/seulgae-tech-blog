@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import useTheme from "../components/useTheme";
+import HeaderSearch from "../components/HeaderSearch";
 
 /** 블로그 공통 틀: 상단 고정 헤더 + 본문. 메뉴는 등급에 따라 달라집니다(글쓰기 2 이상, 관리자 3). */
 export default function SiteShell() {
@@ -27,6 +28,7 @@ export default function SiteShell() {
             {me && me.grade >= 2 && <Link to="/write">글쓰기</Link>}
             {me && me.grade >= 3 && <Link to="/admin">관리자</Link>}
           </nav>
+          <HeaderSearch />
           <div className="site-actions">
             <button type="button" className="text-btn" onClick={toggle}
               aria-label={theme === "dark" ? "밝은 테마로" : "어두운 테마로"} title={theme === "dark" ? "밝은 테마" : "어두운 테마"}>
@@ -48,7 +50,10 @@ export default function SiteShell() {
         </div>
       </header>
       <main className="site-main"><Outlet /></main>
-      <footer className="site-footer"><span className="mono">© seulgae</span> · 백엔드 개발과 운영 기록</footer>
+      <footer className="site-footer">
+        <p className="mono">© {new Date().getFullYear()} seulgae. All rights reserved.</p>
+        <p>이 블로그의 모든 글, 이미지, 디자인의 저작권은 seulgae 에게 있으며 무단 복제·배포를 금합니다.</p>
+      </footer>
     </>
   );
 }
