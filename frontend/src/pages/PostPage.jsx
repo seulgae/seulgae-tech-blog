@@ -9,6 +9,7 @@ import { formatDotDate } from "../components/format";
 import usePageTitle from "../components/usePageTitle";
 import ReviewPromptButton from "../components/ReviewPromptButton";
 import RelatedPosts from "../components/RelatedPosts";
+import TistoryExportButton from "../components/TistoryExportButton";
 import NotFoundPage from "./NotFoundPage";
 import "../styles/print.css";
 
@@ -89,6 +90,7 @@ export default function PostPage() {
               <span className="post-tools">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.print()}>인쇄</button>
                 {post.canEdit && <ReviewPromptButton post={post} />}
+                {post.canEdit && <TistoryExportButton post={post} categoryLabel={label} />}
                 {post.canEdit && <Link className="btn btn-ghost btn-sm" to={`/write/${encodeURIComponent(post.slug)}`}>수정</Link>}
                 {post.canEdit && <button type="button" className="btn btn-ghost btn-sm danger" onClick={remove}>삭제</button>}
               </span>

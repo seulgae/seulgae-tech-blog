@@ -62,4 +62,20 @@ describe("PostPage", () => {
     await screen.findByRole("heading", { level: 1, name: "제목 hello" });
     expect(screen.queryByRole("button", { name: "AI 검토" })).toBeNull();
   });
+
+  it("tistory button copies converted body and shows fields", async () => {
+    const writeText = vi.fn().mockResolvedValue();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    mockApi({
+      ...base({ id: 1, username: "op", name: "운영자", grade: 2 }),
+      "GET /api/posts/hello": detail({ canEdit: true, bodyMd: "## 첫 장\n\n[이전 글](/posts/old)\n\n- [ ] 확인" }),
+      "GET /api/posts/old": { ...summary("old"), title: "예전 글", bodyMd: "" },
+    });
+    renderAt("/posts/hello");
+    fireEvent.click(await screen.findByRole("button", { name: "티스토리" }));
+    expect(await screen.findByRole("dialog", { name: "티스토리로 옮기기" })).toBeInTheDocument();
+    await waitFor(() => expect(writeText).toHaveBeenCalled());
+    expect(writeText.mock.calls[0][0]).toBe("## 첫 장\n\n- 이전 글: **예전 글**\n\n- ☐ 확인\n");
+    expect(screen.getByRole("button", { name: "제목 복사" })).toBeInTheDocument();
+  });
 });
